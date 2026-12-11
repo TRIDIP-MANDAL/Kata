@@ -51,10 +51,10 @@ Kata/
 │   │   └── event.route.js          # /api/events router
 │   ├── service/
 │   │   ├── auth.service.js         # Registration/login validation & business logic
-│   │   └── event.service.js        # Event validation & creation logic
+│   │   └── event.service.js        # Event validation, creation, listing, search & update logic
 │   ├── tests/
 │   │   ├── integration/
-│   │   │   ├── events/             # Event integration tests (eventCreation, getAllEvents)
+│   │   │   ├── events/             # Event integration tests (eventCreation, getAllEvents, eventsSearchFilter, updateEvent)
 │   │   │   └── user/               # User integration tests (register, login)
 │   │   ├── reports/                # Saved test run outputs
 │   │   └── test_runner.sh          # Mocha test runner script
@@ -223,6 +223,22 @@ Other client scripts:
     - `401 Unauthorized`: Missing, expired, or invalid authentication cookie
     - `500 Internal Server Error`: Unexpected server error
 
+- **GET** `/api/events/search` *(Authenticated users)*
+  - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`)
+  - **Query Parameters:**
+    - `name` (optional, partial case-insensitive match)
+    - `venue` (optional, partial case-insensitive match)
+    - `category` (optional, enum: `"concert"`, `"conference"`, `"sports"`, `"theatre"`, `"other"`)
+    - `minPrice` / `maxPrice` (optional, non-negative numbers; inclusive bounds, `minPrice <= maxPrice`)
+    - `startDate` / `endDate` (optional, valid date/ISO strings; `startDate <= endDate`, date-only `endDate` covers end of day)
+    - `page` (optional, positive integer, defaults to `1`)
+    - `limit` (optional, positive integer, defaults to `20`, max `100`)
+  - **Responses:**
+    - `200 OK`: `{ "success": true, "message": "Events retrieved successfully.", "data": [ ... ] }` (upcoming events matching all provided filters, sorted by `startsAt` ascending)
+    - `400 Bad Request`: Invalid filter or pagination parameter
+    - `401 Unauthorized`: Missing, expired, or invalid authentication cookie
+    - `500 Internal Server Error`: Unexpected server error
+
 - **POST** `/api/events` *(Admin only)*
   - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`) → `requireAdmin` (enforces `role === 'admin'`)
   - **Request Body:**
@@ -258,6 +274,34 @@ Other client scripts:
     - `409 Conflict`: Duplicate `event_code`
     - `500 Internal Server Error`: Unexpected server error
 
+- **PUT** `/api/events/:id` *(Admin only)*
+  - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`) → `requireAdmin` (enforces `role === 'admin'`)
+  - **Path Parameters:**
+    - `id` (required, positive integer event ID)
+  - **Request Body:** Any subset of updatable fields:
+    - `event_code` (optional, non-empty string, max 50 chars, case-insensitive unique across other events)
+    - `name` (optional, non-empty string, max 200 chars)
+    - `description` (optional, string or `null`)
+    - `category` (optional, enum: `"concert"`, `"conference"`, `"sports"`, `"theatre"`, `"other"`)
+    - `venue` (optional, non-empty string, max 200 chars)
+    - `starts_at` (optional, valid ISO/date string)
+    - `ends_at` (optional, valid ISO/date string strictly later than `starts_at`, or `null`)
+    - `ticket_price` (optional, non-negative number within `DECIMAL(10, 2)` precision, i.e., `< 100000000`)
+    - `total_seats` (optional, whole number `>= 1` and `<= 2147483647`)
+  - **Behavior:**
+    - Ignores protected/extra fields (`seats_available`, `id`, `created_by`).
+    - When `total_seats` changes, recalculates `seats_available` as `new_total_seats - booked_seats` (where `booked_seats = old_total_seats - old_seats_available`) and rejects reductions below `booked_seats`.
+    - Allows resending the event's own `event_code` unchanged; rejects conflicts with other events case-insensitively.
+    - Updates `updated_at` timestamp on modification.
+  - **Responses:**
+    - `200 OK`: `{ "success": true, "message": "Event updated successfully.", "data": { ... } }`
+    - `400 Bad Request`: Non-numeric/invalid `id` or invalid field values
+    - `401 Unauthorized`: Missing, expired, or invalid authentication cookie
+    - `403 Forbidden`: Authenticated user does not have the `admin` role
+    - `404 Not Found`: Event ID does not exist
+    - `409 Conflict`: Duplicate `event_code` (case-insensitive) or `total_seats` reduced below booked seat count
+    - `500 Internal Server Error`: Unexpected server error
+
 ## Testing
 
 Integration tests use Mocha and Chai against a running server and PostgreSQL database.
@@ -272,6 +316,8 @@ npx mocha tests/integration/user/register.test.js
 npx mocha tests/integration/user/login.test.js
 npx mocha tests/integration/events/eventCreation.test.js
 npx mocha tests/integration/events/getAllEvents.test.js
+npx mocha tests/integration/events/eventsSearchFilter.test.js
+npx mocha tests/integration/events/updateEvent.test.js
 ```
 
 Or using the test runner script:
