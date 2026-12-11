@@ -1,4 +1,6 @@
 #cmd => sh ./tests/test_runner.sh > ./tests/tmp/user/red/fail.txt
 # npx mocha tests/integration/user/register.test.js
 #cmd => sh ./tests/test_runner.sh > ./tests/tmp/user/red/login_fail.txt
-npx mocha tests/integration/user/login.test.js
+# npx mocha tests/integration/user/login.test.js
+# cmd => sh ./tests/test_runner.sh > ./tests/tmp/event/creation.fail.txt
+npx mocha tests/integration/events/eventCreation.test.js
