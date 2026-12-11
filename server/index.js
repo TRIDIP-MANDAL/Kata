@@ -1,13 +1,11 @@
 import "dotenv/config";
 import express from "express";
 import morgan from "morgan";
-
+import authRoute from "./routes/auth.route.js";
 const app = express();
 const port = process.env.PORT || 5000;
 
 app.use(morgan("dev"));
-
-import authRoute from "./routes/auth.route.js";
 
 app.use(express.json());
 app.get("/health", (req, res) => {

@@ -1,0 +1,14 @@
+
+
+  POST /api/auth/register
+    [32m✔[39m creates a user and persists the generated id and submitted fields (565ms)
+    [32m✔[39m rejects a duplicate email without creating a second user (92ms)
+    [32m✔[39m rejects a registration without name and does not persist a user
+    [32m✔[39m rejects a registration without email and does not persist a user
+    [32m✔[39m rejects a registration without password and does not persist a user
+    [32m✔[39m creates an admin when role is admin
+    [32m✔[39m rejects a role outside the supported user roles
+
+
+  7 passing (697ms)
+

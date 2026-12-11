@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import { ConflictError, ValidationError } from '../exception/CustomError.js';
 import { createUser, findUser } from '../repository/auth.repository.js';
 
-const requiredFields = ['name', 'email', 'password', 'role'];
+const requiredFields = ['name', 'email', 'password'];
 
 const validateRegistration = (user) => {
   if (!user || typeof user !== 'object' || Array.isArray(user)) {
@@ -24,7 +24,7 @@ const validateRegistration = (user) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email)) {
     throw new ValidationError('A valid email address is required.');
   }
-  if (user.role !== 'user') {
+  if ( user.role && (user.role !== 'user')) {
     throw new ValidationError('Only the user role can be assigned during registration.');
   }
 };

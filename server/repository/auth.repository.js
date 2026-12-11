@@ -7,7 +7,7 @@ const createUser = async (data) => {
         `INSERT INTO users (id, name, email, password, role)
      VALUES ((SELECT COALESCE(MAX(id), 0) + 1 FROM users), $1, $2, $3, $4)
      RETURNING id`,
-        [name, email, password, role],
+        [name.trim(), email.trim(), password, role],
     );
 };
 
