@@ -1,12 +1,13 @@
 import "dotenv/config";
 import express from "express";
 import morgan from "morgan";
+import cookieParser from "cookie-parser";
 import authRoute from "./routes/auth.route.js";
 const app = express();
 const port = process.env.PORT || 5000;
 
 app.use(morgan("dev"));
-
+app.use(cookieParser("secret"));
 app.use(express.json());
 app.get("/health", (req, res) => {
   return res.status(200).json({ status: "ok" });

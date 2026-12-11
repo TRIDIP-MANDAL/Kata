@@ -11,7 +11,11 @@ const createUser = async (data) => {
     );
 };
 
-const findUser = async (email) => {
-    return dbConnection.query('SELECT name FROM users WHERE LOWER(email) = LOWER($1)', [email]);
-}
-export { createUser, findUser };
+const findUserByEmail = async (email) => {
+    return dbConnection.query(
+        'SELECT id, name, email, password, role FROM users WHERE LOWER(email) = LOWER($1)',
+        [email],
+    );
+};
+
+export { createUser, findUserByEmail };
