@@ -1,0 +1,17 @@
+import dbConnection from '../model/dbInstance.js';
+
+const createUser = async (data) => {
+    const { name, email, password, role } = data;
+
+    return dbConnection.query(
+        `INSERT INTO users (id, name, email, password, role)
+     VALUES ((SELECT COALESCE(MAX(id), 0) + 1 FROM users), $1, $2, $3, $4)
+     RETURNING id`,
+        [name, email, password, role],
+    );
+};
+
+const findUser = async (email) => {
+    return dbConnection.query('SELECT name FROM users WHERE LOWER(email) = LOWER($1)', [email]);
+}
+export { createUser, findUser };
