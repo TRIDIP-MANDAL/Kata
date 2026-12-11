@@ -10,11 +10,11 @@ const cleanupEmails = new Set();
 const cleanupNames = new Set();
 
 function createUser(overrides = {}) {
-  const suffix = randomUUID();
+  const suffix = Math.floor(Math.random() * (99 - 10 + 1)) + 10;
   const user = {
     name: `Registration Test ${suffix}`,
     email: `registration-${suffix}@example.test`,
-    password: `Test-password-${suffix}`,
+    password: `Test-${suffix}`,
     role: "user",
     ...overrides,
   };
