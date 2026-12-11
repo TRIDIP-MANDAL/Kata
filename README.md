@@ -54,7 +54,7 @@ Kata/
 │   │   └── event.service.js        # Event validation & creation logic
 │   ├── tests/
 │   │   ├── integration/
-│   │   │   ├── events/             # Event integration tests (eventCreation.test.js)
+│   │   │   ├── events/             # Event integration tests (eventCreation, getAllEvents)
 │   │   │   └── user/               # User integration tests (register, login)
 │   │   ├── reports/                # Saved test run outputs
 │   │   └── test_runner.sh          # Mocha test runner script
@@ -190,6 +190,39 @@ Other client scripts:
     - `500 Internal Server Error`: Unexpected server error
 
 ### Events (`/api/events`)
+- **GET** `/api/events` *(Authenticated users)*
+  - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`)
+  - **Query Parameters:**
+    - `page` (optional, positive integer, defaults to `1`)
+    - `limit` (optional, positive integer, defaults to `20`, max `100`)
+  - **Behavior:**
+    - Returns only upcoming events (`starts_at > CURRENT_TIMESTAMP`), including sold-out events (`seatsAvailable: 0`), sorted by `startsAt` ascending (soonest first).
+    - Excludes internal/audit fields (`created_by`, `created_at`, `updated_at`).
+  - **Responses:**
+    - `200 OK`:
+      ```json
+      {
+        "success": true,
+        "message": "Events retrieved successfully.",
+        "data": [
+          {
+            "id": "1",
+            "eventCode": "EVT-2027-01",
+            "name": "Summer Concert",
+            "venue": "Main Auditorium",
+            "category": "concert",
+            "startsAt": "2027-06-15T18:00:00.000Z",
+            "ticketPrice": 49.99,
+            "seatsAvailable": 100
+          }
+        ]
+      }
+      ```
+      Returns `data: []` when there are no upcoming events or when `page` is out of range.
+    - `400 Bad Request`: Invalid `page` or `limit` query parameter
+    - `401 Unauthorized`: Missing, expired, or invalid authentication cookie
+    - `500 Internal Server Error`: Unexpected server error
+
 - **POST** `/api/events` *(Admin only)*
   - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`) → `requireAdmin` (enforces `role === 'admin'`)
   - **Request Body:**
@@ -238,6 +271,7 @@ cd server
 npx mocha tests/integration/user/register.test.js
 npx mocha tests/integration/user/login.test.js
 npx mocha tests/integration/events/eventCreation.test.js
+npx mocha tests/integration/events/getAllEvents.test.js
 ```
 
 Or using the test runner script:
