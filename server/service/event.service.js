@@ -3,6 +3,7 @@ import {
   createEvent,
   findEventByCode,
   findUpcomingEvents,
+  searchUpcomingEvents,
 } from '../repository/event.repository.js';
 
 const VALID_CATEGORIES = new Set(['concert', 'conference', 'sports', 'theatre', 'other']);
@@ -179,4 +180,108 @@ const getAllEventsFlow = async (query = {}) => {
   return result.rows;
 };
 
-export { createEventFlow, getAllEventsFlow };
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
+const parseOptionalTextFilter = (value, fieldName) => {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (typeof value !== 'string') {
+    throw new ValidationError(`${fieldName} must be a string.`);
+  }
+  const trimmed = value.trim();
+  return trimmed === '' ? undefined : trimmed;
+};
+
+const parseOptionalPriceFilter = (value, fieldName) => {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new ValidationError(`${fieldName} must be a valid non-negative number.`);
+  }
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed) || parsed < 0 || parsed >= MAX_TICKET_PRICE) {
+    throw new ValidationError(`${fieldName} must be a valid non-negative number.`);
+  }
+  return parsed;
+};
+
+const parseOptionalDateFilter = (value, fieldName, { endOfDay = false } = {}) => {
+  if (value === undefined) {
+    return undefined;
+  }
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new ValidationError(`${fieldName} must be a valid date.`);
+  }
+  const trimmed = value.trim();
+
+  if (DATE_ONLY_REGEX.test(trimmed)) {
+    const [year, month, day] = trimmed.split('-').map(Number);
+    const date = endOfDay
+      ? new Date(Date.UTC(year, month - 1, day, 23, 59, 59, 999))
+      : new Date(Date.UTC(year, month - 1, day, 0, 0, 0, 0));
+
+    if (
+      date.getUTCFullYear() !== year ||
+      date.getUTCMonth() !== month - 1 ||
+      date.getUTCDate() !== day
+    ) {
+      throw new ValidationError(`${fieldName} must be a valid date.`);
+    }
+    return date;
+  }
+
+  const timestamp = Date.parse(trimmed);
+  if (Number.isNaN(timestamp)) {
+    throw new ValidationError(`${fieldName} must be a valid date.`);
+  }
+  return new Date(timestamp);
+};
+
+const searchEventsFlow = async (query = {}) => {
+  const name = parseOptionalTextFilter(query.name, 'name');
+  const venue = parseOptionalTextFilter(query.venue, 'venue');
+
+  let category;
+  if (query.category !== undefined) {
+    if (typeof query.category !== 'string' || !VALID_CATEGORIES.has(query.category)) {
+      throw new ValidationError(
+        'category must be one of: concert, conference, sports, theatre, other.',
+      );
+    }
+    category = query.category;
+  }
+
+  const minPrice = parseOptionalPriceFilter(query.minPrice, 'minPrice');
+  const maxPrice = parseOptionalPriceFilter(query.maxPrice, 'maxPrice');
+  if (minPrice !== undefined && maxPrice !== undefined && minPrice > maxPrice) {
+    throw new ValidationError('minPrice cannot be greater than maxPrice.');
+  }
+
+  const startDate = parseOptionalDateFilter(query.startDate, 'startDate', { endOfDay: false });
+  const endDate = parseOptionalDateFilter(query.endDate, 'endDate', { endOfDay: true });
+  if (startDate !== undefined && endDate !== undefined && startDate.getTime() > endDate.getTime()) {
+    throw new ValidationError('startDate cannot be greater than endDate.');
+  }
+
+  const page = parsePositiveIntParam(query.page, 'page', DEFAULT_PAGE);
+  const rawLimit = parsePositiveIntParam(query.limit, 'limit', DEFAULT_LIMIT);
+  const limit = Math.min(rawLimit, MAX_LIMIT);
+  const offset = (page - 1) * limit;
+
+  const result = await searchUpcomingEvents({
+    name,
+    venue,
+    category,
+    minPrice,
+    maxPrice,
+    startDate,
+    endDate,
+    limit,
+    offset,
+  });
+  return result.rows;
+};
+
+export { createEventFlow, getAllEventsFlow, searchEventsFlow };

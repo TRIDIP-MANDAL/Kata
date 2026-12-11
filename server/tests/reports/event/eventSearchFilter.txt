@@ -1,0 +1,23 @@
+
+
+  GET /api/events/search
+    [32m✔[39m 1. returns 401 when no token, expired token, or wrong-secret token is provided (75ms)
+    [32m✔[39m 2. ensures /api/events/search is not captured by /api/events/:id (518ms)
+    [32m✔[39m 3. filters by partial case-insensitive name (?name=ROC) (423ms)
+    [32m✔[39m 4. filters by venue (?venue=netaji) (391ms)
+    [32m✔[39m 5. filters by category (?category=concert) (368ms)
+    [32m✔[39m 6. returns 400 with a clear message for an invalid category (party) (171ms)
+    [32m✔[39m 7. treats minPrice and maxPrice boundaries as inclusive (360ms)
+    [32m✔[39m 8. includes events on the endDate when date-only startDate and endDate are provided (360ms)
+    [32m✔[39m 9. applies AND logic when combining filters (category=concert&minPrice=500&maxPrice=1500) (358ms)
+    [32m✔[39m 10. returns 200 with [] when filters match nothing (348ms)
+    [32m✔[39m 11. returns 400 with a clear message when minPrice > maxPrice or startDate > endDate (172ms)
+    [32m✔[39m 12. returns 400 for invalid filter values (minPrice=abc, startDate=2027-13-45) (171ms)
+    [32m✔[39m 13. never returns matching events in the past even when the date range includes them (352ms)
+    [32m✔[39m 14. treats SQL wildcards and injection input (%, _, ' OR 1=1 --) as plain text without 500 or table damage (352ms)
+    [32m✔[39m 15. returns a sold-out matching event with seatsAvailable: 0 (374ms)
+    [32m✔[39m 16. returns results sorted by startsAt ascending and reflects new events, seat updates, edits, and deletions (407ms)
+
+
+  16 passing (5s)
+

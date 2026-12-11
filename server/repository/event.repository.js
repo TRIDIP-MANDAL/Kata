@@ -61,16 +61,22 @@ const createEvent = async (data) => {
   );
 };
 
+const escapeLikePattern = (value) => value.replace(/[\\%_]/g, '\\$&');
+
+const EVENT_PUBLIC_COLUMNS = `
+  id::text AS id,
+  event_code AS "eventCode",
+  name,
+  venue,
+  category::text AS category,
+  starts_at AS "startsAt",
+  ticket_price::float8 AS "ticketPrice",
+  seats_available AS "seatsAvailable"
+`;
+
 const findUpcomingEvents = async ({ limit, offset }) => {
   return dbConnection.query(
-    `SELECT id::text AS id,
-            event_code AS "eventCode",
-            name,
-            venue,
-            category::text AS category,
-            starts_at AS "startsAt",
-            ticket_price::float8 AS "ticketPrice",
-            seats_available AS "seatsAvailable"
+    `SELECT ${EVENT_PUBLIC_COLUMNS}
      FROM events
      WHERE starts_at > CURRENT_TIMESTAMP
      ORDER BY starts_at ASC, id ASC
@@ -79,4 +85,60 @@ const findUpcomingEvents = async ({ limit, offset }) => {
   );
 };
 
-export { createEvent, findEventByCode, findUpcomingEvents };
+const searchUpcomingEvents = async ({
+  name,
+  venue,
+  category,
+  minPrice,
+  maxPrice,
+  startDate,
+  endDate,
+  limit,
+  offset,
+}) => {
+  const conditions = ['starts_at > CURRENT_TIMESTAMP'];
+  const values = [];
+
+  const addCondition = (clauseBuilder, value) => {
+    values.push(value);
+    conditions.push(clauseBuilder(values.length));
+  };
+
+  if (name !== undefined) {
+    addCondition((idx) => `name ILIKE $${idx} ESCAPE '\\'`, `%${escapeLikePattern(name)}%`);
+  }
+  if (venue !== undefined) {
+    addCondition((idx) => `venue ILIKE $${idx} ESCAPE '\\'`, `%${escapeLikePattern(venue)}%`);
+  }
+  if (category !== undefined) {
+    addCondition((idx) => `category::text = $${idx}`, category);
+  }
+  if (minPrice !== undefined) {
+    addCondition((idx) => `ticket_price >= $${idx}`, minPrice);
+  }
+  if (maxPrice !== undefined) {
+    addCondition((idx) => `ticket_price <= $${idx}`, maxPrice);
+  }
+  if (startDate !== undefined) {
+    addCondition((idx) => `starts_at >= $${idx}`, startDate);
+  }
+  if (endDate !== undefined) {
+    addCondition((idx) => `starts_at <= $${idx}`, endDate);
+  }
+
+  values.push(limit);
+  const limitIdx = values.length;
+  values.push(offset);
+  const offsetIdx = values.length;
+
+  return dbConnection.query(
+    `SELECT ${EVENT_PUBLIC_COLUMNS}
+     FROM events
+     WHERE ${conditions.join(' AND ')}
+     ORDER BY starts_at ASC, id ASC
+     LIMIT $${limitIdx} OFFSET $${offsetIdx}`,
+    values,
+  );
+};
+
+export { createEvent, findEventByCode, findUpcomingEvents, searchUpcomingEvents };

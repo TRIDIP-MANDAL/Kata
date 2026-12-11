@@ -1,5 +1,9 @@
 import { AppError } from '../exception/CustomError.js';
-import { createEventFlow, getAllEventsFlow } from '../service/event.service.js';
+import {
+  createEventFlow,
+  getAllEventsFlow,
+  searchEventsFlow,
+} from '../service/event.service.js';
 
 const handleError = (
   res,
@@ -45,4 +49,17 @@ const getAllEvents = async (req, res) => {
   }
 };
 
-export { createEvent, getAllEvents };
+const searchEvents = async (req, res) => {
+  try {
+    const events = await searchEventsFlow(req.query);
+    return res.status(200).json({
+      success: true,
+      message: 'Events retrieved successfully.',
+      data: events,
+    });
+  } catch (error) {
+    return handleError(res, error, 'Unable to search events. Please try again later.');
+  }
+};
+
+export { createEvent, getAllEvents, searchEvents };
