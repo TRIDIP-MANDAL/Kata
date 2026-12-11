@@ -9,5 +9,8 @@
 # cmd => sh ./tests/test_runner.sh > ./tests/tmp/event/eventsSearchFilter.txt
 # npx mocha tests/integration/events/eventsSearchFilter.test.js
 # cmd => sh ./tests/test_runner.sh > ./tests/tmp/event/updateEvent.txt
-npx mocha tests/integration/events/updateEvent.test.js
+# npx mocha tests/integration/events/updateEvent.test.js
+# cmd => sh ./tests/test_runner.sh > ./tests/tmp/event/deleteEvent.txt
+npx mocha tests/integration/events/deleteEvent.test.js
+
 
