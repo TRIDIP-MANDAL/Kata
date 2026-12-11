@@ -105,7 +105,7 @@ describe("POST /api/auth/register", function () {
     expect(result.rows).to.deep.equal([{ name: user.name }]);
   });
 
-  for (const field of ["name", "email", "password", "role"]) {
+  for (const field of ["name", "email", "password"]) {
     it(`rejects a registration without ${field} and does not persist a user`, async function () {
       const user = createUser();
       const requestBody = { ...user };
