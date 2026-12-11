@@ -7,4 +7,7 @@
 # cmd => sh ./tests/test_runner.sh > ./tests/tmp/event/getAllEventsPagination.txt
 # npx mocha tests/integration/events/getAllEvents.test.js
 # cmd => sh ./tests/test_runner.sh > ./tests/tmp/event/eventsSearchFilter.txt
-npx mocha tests/integration/events/eventsSearchFilter.test.js
+# npx mocha tests/integration/events/eventsSearchFilter.test.js
+# cmd => sh ./tests/test_runner.sh > ./tests/tmp/event/updateEvent.txt
+npx mocha tests/integration/events/updateEvent.test.js
+
