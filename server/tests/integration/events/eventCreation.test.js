@@ -481,4 +481,15 @@ describe("POST /api/events", function () {
     expectResponseShape(venueRes.body, false);
     await expectNoPersistedEvent(longVenueEvent.event_code);
   });
+
+  it("rejects event creation when authenticated user is not an admin", async function () {
+    const { cookie } = await registerAndLoginUser({ asAdmin: false });
+    const event = createEventPayload();
+
+    const { response, body } = await createEvent(event, cookie);
+
+    expect(response.status).to.equal(403);
+    expectResponseShape(body, false);
+    await expectNoPersistedEvent(event.event_code);
+  });
 });
