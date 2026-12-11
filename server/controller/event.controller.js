@@ -3,6 +3,7 @@ import {
   createEventFlow,
   getAllEventsFlow,
   searchEventsFlow,
+  updateEventFlow,
 } from '../service/event.service.js';
 
 const handleError = (
@@ -62,4 +63,17 @@ const searchEvents = async (req, res) => {
   }
 };
 
-export { createEvent, getAllEvents, searchEvents };
+const updateEvent = async (req, res) => {
+  try {
+    const event = await updateEventFlow(req.params.id, req.body);
+    return res.status(200).json({
+      success: true,
+      message: 'Event updated successfully.',
+      data: event,
+    });
+  } catch (error) {
+    return handleError(res, error, 'Unable to update event. Please try again later.');
+  }
+};
+
+export { createEvent, getAllEvents, searchEvents, updateEvent };

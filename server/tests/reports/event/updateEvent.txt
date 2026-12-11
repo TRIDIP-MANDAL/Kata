@@ -1,0 +1,20 @@
+
+
+  PUT /api/events/:id
+    [32m✔[39m Case 1: returns 401 when no token, an expired token, or a wrong-secret token is provided (619ms)
+    [32m✔[39m Case 2: returns 403 for a valid normal-user token and leaves the event unchanged (375ms)
+    [32m✔[39m Case 3: allows admin to update name, venue, category, date and price, reflected in GET /api/events with newer updated_at (391ms)
+    [32m✔[39m Case 4: returns 404 when updating an event ID that does not exist (168ms)
+    [32m✔[39m Case 5: returns 400 (not a 500 database error) for a non-numeric ID (/api/events/abc) (170ms)
+    [32m✔[39m Case 6: returns 409 when changing event_code to one used by another event (case-insensitive) and leaves all fields unchanged (187ms)
+    [32m✔[39m Case 7: returns 200 when sending the event's own event_code unchanged (179ms)
+    [32m✔[39m Case 8: increases seats_available by 50 when total_seats increases from 100 to 150 (180ms)
+    [32m✔[39m Case 9: decreases seats_available from 70 to 50 when total_seats decreases from 100 to 80 with 30 booked seats (188ms)
+    [32m✔[39m Case 10: rejects decreasing total_seats below booked count (20 when 30 are booked) with 400 or 409 and changes nothing (187ms)
+    [32m✔[39m Case 12: returns 400 naming the problem for invalid field values and leaves the event unchanged (192ms)
+    [32m✔[39m Case 13: ignores extra fields (seats_available, id, created_by) and never writes them (343ms)
+    [32m✔[39m Case 14: handles SQL injection and script tags in name, venue, or event_code safely without harming tables (179ms)
+
+
+  13 passing (3s)
+

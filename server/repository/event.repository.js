@@ -7,6 +7,48 @@ const findEventByCode = async (eventCode) => {
   );
 };
 
+const findEventByCodeInsensitive = async (eventCode, excludeId = null) => {
+  return dbConnection.query(
+    `SELECT id::text AS id, event_code
+     FROM events
+     WHERE LOWER(event_code) = LOWER($1)
+       AND ($2::bigint IS NULL OR id <> $2::bigint)`,
+    [eventCode, excludeId],
+  );
+};
+
+const findEventById = async (id) => {
+  return dbConnection.query(
+    `SELECT id::text AS id, event_code, name, description, category::text AS category,
+            venue, starts_at, ends_at, ticket_price::text AS ticket_price,
+            total_seats, seats_available, created_by::text AS created_by,
+            created_at, updated_at
+     FROM events
+     WHERE id = $1`,
+    [id],
+  );
+};
+
+const updateEventById = async (id, fields) => {
+  const entries = Object.entries(fields);
+  const setClauses = entries.map(([column], index) => `${column} = $${index + 1}`);
+  setClauses.push('updated_at = CURRENT_TIMESTAMP');
+
+  const values = entries.map(([, value]) => value);
+  values.push(id);
+
+  return dbConnection.query(
+    `UPDATE events
+     SET ${setClauses.join(', ')}
+     WHERE id = $${values.length}
+     RETURNING id::text AS id, event_code, name, description, category::text AS category,
+               venue, starts_at, ends_at, ticket_price::text AS ticket_price,
+               total_seats, seats_available, created_by::text AS created_by,
+               created_at, updated_at`,
+    values,
+  );
+};
+
 const createEvent = async (data) => {
   const {
     event_code,
@@ -141,4 +183,12 @@ const searchUpcomingEvents = async ({
   );
 };
 
-export { createEvent, findEventByCode, findUpcomingEvents, searchUpcomingEvents };
+export {
+  createEvent,
+  findEventByCode,
+  findEventByCodeInsensitive,
+  findEventById,
+  findUpcomingEvents,
+  searchUpcomingEvents,
+  updateEventById,
+};

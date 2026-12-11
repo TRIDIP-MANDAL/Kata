@@ -1,9 +1,12 @@
-import { ConflictError, ValidationError } from '../exception/CustomError.js';
+import { ConflictError, NotFoundError, ValidationError } from '../exception/CustomError.js';
 import {
   createEvent,
   findEventByCode,
+  findEventByCodeInsensitive,
+  findEventById,
   findUpcomingEvents,
   searchUpcomingEvents,
+  updateEventById,
 } from '../repository/event.repository.js';
 
 const VALID_CATEGORIES = new Set(['concert', 'conference', 'sports', 'theatre', 'other']);
@@ -284,4 +287,118 @@ const searchEventsFlow = async (query = {}) => {
   return result.rows;
 };
 
-export { createEventFlow, getAllEventsFlow, searchEventsFlow };
+const POSITIVE_INT_ID_REGEX = /^[1-9]\d*$/;
+const MAX_BIGINT = 9223372036854775807n;
+
+const parseEventId = (rawId) => {
+  if (typeof rawId !== 'string' || !POSITIVE_INT_ID_REGEX.test(rawId)) {
+    throw new ValidationError('Event ID must be a positive integer.');
+  }
+  if (BigInt(rawId) > MAX_BIGINT) {
+    throw new ValidationError('Event ID must be a valid positive integer.');
+  }
+  return rawId;
+};
+
+const validateUpdatePayload = (payload) => {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new ValidationError('An event update request body is required.');
+  }
+
+  const updates = {};
+
+  if (payload.event_code !== undefined) {
+    updates.event_code = validateRequiredString(payload.event_code, 'event_code', 50);
+  }
+  if (payload.name !== undefined) {
+    updates.name = validateRequiredString(payload.name, 'name', 200);
+  }
+  if (payload.venue !== undefined) {
+    updates.venue = validateRequiredString(payload.venue, 'venue', 200);
+  }
+  if (payload.description !== undefined) {
+    if (payload.description !== null && typeof payload.description !== 'string') {
+      throw new ValidationError('description must be a string.');
+    }
+    updates.description = payload.description;
+  }
+  if (payload.category !== undefined) {
+    if (typeof payload.category !== 'string' || !VALID_CATEGORIES.has(payload.category)) {
+      throw new ValidationError(
+        'category must be one of: concert, conference, sports, theatre, other.',
+      );
+    }
+    updates.category = payload.category;
+  }
+  if (payload.starts_at !== undefined) {
+    updates.starts_at = validateDate(payload.starts_at, 'starts_at');
+  }
+  if (payload.ends_at !== undefined) {
+    updates.ends_at =
+      payload.ends_at === null ? null : validateDate(payload.ends_at, 'ends_at');
+  }
+  if (payload.ticket_price !== undefined) {
+    updates.ticket_price = validateTicketPrice(payload.ticket_price);
+  }
+  if (payload.total_seats !== undefined) {
+    updates.total_seats = validateInteger(payload.total_seats, 'total_seats', 1);
+  }
+
+  return updates;
+};
+
+const updateEventFlow = async (rawId, payload) => {
+  const id = parseEventId(rawId);
+  const updates = validateUpdatePayload(payload);
+
+  const existingResult = await findEventById(id);
+  if (existingResult.rows.length === 0) {
+    throw new NotFoundError('Event not found.');
+  }
+  const existing = existingResult.rows[0];
+
+  const effectiveStartsAt = updates.starts_at ?? new Date(existing.starts_at);
+  const effectiveEndsAt =
+    updates.ends_at !== undefined
+      ? updates.ends_at
+      : existing.ends_at
+        ? new Date(existing.ends_at)
+        : null;
+
+  if (effectiveEndsAt !== null && effectiveEndsAt.getTime() <= effectiveStartsAt.getTime()) {
+    throw new ValidationError('ends_at must be later than starts_at.');
+  }
+
+  if (updates.event_code !== undefined) {
+    const duplicate = await findEventByCodeInsensitive(updates.event_code, existing.id);
+    if (duplicate.rows.length > 0) {
+      throw new ConflictError('An event with this event code already exists.');
+    }
+  }
+
+  if (updates.total_seats !== undefined) {
+    const bookedSeats = existing.total_seats - existing.seats_available;
+    if (updates.total_seats < bookedSeats) {
+      throw new ConflictError(
+        `total_seats cannot be less than the ${bookedSeats} already booked seats.`,
+      );
+    }
+    updates.seats_available = updates.total_seats - bookedSeats;
+  }
+
+  if (Object.keys(updates).length === 0) {
+    return existing;
+  }
+
+  try {
+    const result = await updateEventById(existing.id, updates);
+    return result.rows[0];
+  } catch (error) {
+    if (error.code === '23505') {
+      throw new ConflictError('An event with this event code already exists.');
+    }
+    throw error;
+  }
+};
+
+export { createEventFlow, getAllEventsFlow, searchEventsFlow, updateEventFlow };
