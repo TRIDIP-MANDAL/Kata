@@ -1,0 +1,13 @@
+
+
+  DELETE /api/events/:id
+    [32m✔[39m Case 1: returns 401 when no token, an expired token, or a wrong-secret token is provided and leaves the event intact (514ms)
+    [32m✔[39m Case 2: returns 403 for a valid normal-user token and leaves the event intact (370ms)
+    [32m✔[39m Case 3: allows admin to delete an existing event with no bookings and removes it from GET /api/events and /search (360ms)
+    [32m✔[39m Case 4: returns 404 for a non-existent event or deleting the same event twice, and 400 (never 500) for a non-numeric ID (189ms)
+    [32m✔[39m Case 7: returns 400 or 404 (never 500 or DB error) for invalid IDs and deletes no event (188ms)
+    [32m✔[39m Case 8: deletes only the targeted event when several exist, drops count by 1, and updates GET /api/events and /search immediately (364ms)
+
+
+  6 passing (2s)
+

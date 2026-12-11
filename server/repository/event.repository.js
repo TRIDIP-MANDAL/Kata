@@ -183,8 +183,54 @@ const searchUpcomingEvents = async ({
   );
 };
 
+const deleteEventById = async (id) => {
+  const client = await dbConnection.connect();
+  try {
+    await client.query('BEGIN');
+
+    const existing = await client.query(
+      'SELECT id::text AS id FROM events WHERE id = $1 FOR UPDATE',
+      [id],
+    );
+    if (existing.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return { deleted: false, reason: 'not_found' };
+    }
+
+    const bookingsTableCheck = await client.query(
+      "SELECT to_regclass('public.bookings') AS table_name",
+    );
+    if (bookingsTableCheck.rows[0]?.table_name) {
+      const confirmedBookings = await client.query(
+        "SELECT 1 FROM bookings WHERE event_id = $1 AND status = 'confirmed' LIMIT 1",
+        [id],
+      );
+      if (confirmedBookings.rows.length > 0) {
+        await client.query('ROLLBACK');
+        return { deleted: false, reason: 'has_bookings' };
+      }
+    }
+
+    const deleted = await client.query(
+      'DELETE FROM events WHERE id = $1 RETURNING id::text AS id',
+      [id],
+    );
+    await client.query('COMMIT');
+    return { deleted: true, event: deleted.rows[0] };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    if (error.code === '23503') {
+      return { deleted: false, reason: 'has_bookings' };
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
 export {
   createEvent,
+  deleteEventById,
   findEventByCode,
   findEventByCodeInsensitive,
   findEventById,

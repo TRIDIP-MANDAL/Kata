@@ -1,6 +1,7 @@
 import { ConflictError, NotFoundError, ValidationError } from '../exception/CustomError.js';
 import {
   createEvent,
+  deleteEventById,
   findEventByCode,
   findEventByCodeInsensitive,
   findEventById,
@@ -401,4 +402,26 @@ const updateEventFlow = async (rawId, payload) => {
   }
 };
 
-export { createEventFlow, getAllEventsFlow, searchEventsFlow, updateEventFlow };
+const deleteEventFlow = async (rawId) => {
+  const id = parseEventId(rawId);
+  const result = await deleteEventById(id);
+
+  if (!result.deleted) {
+    if (result.reason === 'not_found') {
+      throw new NotFoundError('Event not found.');
+    }
+    if (result.reason === 'has_bookings') {
+      throw new ConflictError('Cannot delete event with confirmed bookings.');
+    }
+  }
+
+  return result.event;
+};
+
+export {
+  createEventFlow,
+  deleteEventFlow,
+  getAllEventsFlow,
+  searchEventsFlow,
+  updateEventFlow,
+};

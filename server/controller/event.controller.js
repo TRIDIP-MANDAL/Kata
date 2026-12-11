@@ -1,6 +1,7 @@
 import { AppError } from '../exception/CustomError.js';
 import {
   createEventFlow,
+  deleteEventFlow,
   getAllEventsFlow,
   searchEventsFlow,
   updateEventFlow,
@@ -76,4 +77,16 @@ const updateEvent = async (req, res) => {
   }
 };
 
-export { createEvent, getAllEvents, searchEvents, updateEvent };
+const deleteEvent = async (req, res) => {
+  try {
+    await deleteEventFlow(req.params.id);
+    return res.status(200).json({
+      success: true,
+      message: 'Event deleted successfully.',
+    });
+  } catch (error) {
+    return handleError(res, error, 'Unable to delete event. Please try again later.');
+  }
+};
+
+export { createEvent, deleteEvent, getAllEvents, searchEvents, updateEvent };
