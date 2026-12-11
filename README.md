@@ -8,7 +8,7 @@ A full-stack web application built with an Express + PostgreSQL backend and a Re
 - **Runtime:** Node.js (ES Modules)
 - **Framework:** Express 5
 - **Database:** PostgreSQL (`pg`) with `node-pg-migrate`
-- **Auth & Security:** `bcryptjs`, `jsonwebtoken`, `cors`
+- **Auth & Security:** `bcryptjs`, `jsonwebtoken`, `cookie-parser`, `cors`
 - **Testing:** Mocha, Chai, `esmock`
 - **Logging & Config:** `morgan`, `dotenv`
 
@@ -32,22 +32,30 @@ Kata/
 │   └── package.json
 ├── server/                         # Express + PostgreSQL backend
 │   ├── controller/
-│   │   └── auth.controller.js      # HTTP handlers for auth endpoints
+│   │   ├── auth.controller.js      # HTTP handlers for auth endpoints
+│   │   └── event.controller.js     # HTTP handlers for event endpoints
 │   ├── exception/
 │   │   └── CustomError.js          # AppError, ValidationError, ConflictError, etc.
+│   ├── middleware/
+│   │   └── auth.middleware.js      # Session check, JWT authentication, and admin guard
 │   ├── model/
 │   │   ├── dbInstance.js           # PostgreSQL connection pool
 │   │   └── migrations/
-│   │       ├── schema/             # Schema migrations (users table & user_role enum)
+│   │       ├── schema/             # Schema migrations (users, events, enums)
 │   │       └── index/              # Index migrations
 │   ├── repository/
-│   │   └── auth.repository.js      # Database queries for users
+│   │   ├── auth.repository.js      # Database queries for users
+│   │   └── event.repository.js     # Database queries for events
 │   ├── routes/
-│   │   └── auth.route.js           # /api/auth router
+│   │   ├── auth.route.js           # /api/auth router
+│   │   └── event.route.js          # /api/events router
 │   ├── service/
-│   │   └── auth.service.js         # Registration validation & business logic
+│   │   ├── auth.service.js         # Registration/login validation & business logic
+│   │   └── event.service.js        # Event validation & creation logic
 │   ├── tests/
-│   │   ├── integration/user/       # User integration tests (register, login)
+│   │   ├── integration/
+│   │   │   ├── events/             # Event integration tests (eventCreation.test.js)
+│   │   │   └── user/               # User integration tests (register, login)
 │   │   ├── reports/                # Saved test run outputs
 │   │   └── test_runner.sh          # Mocha test runner script
 │   ├── index.js                    # Express app entry point
@@ -70,12 +78,16 @@ Create a `.env` file inside `server/`:
 ```env
 PORT=5000
 DATABASE_URL=postgresql://<user>:<password>@<host>:<port>/<database>
+JWT_SECRET=your-jwt-secret
+COOKIE_KEY=token
 SALT_ROUNDS=10
 API_BASE_URL=http://localhost:5000
 ```
 
 - `PORT`: Server port (defaults to `5000`).
 - `DATABASE_URL`: PostgreSQL connection string used by `pg` and `node-pg-migrate`.
+- `JWT_SECRET`: Secret key used to sign and verify JWT authentication tokens.
+- `COOKIE_KEY`: Name of the signed `httpOnly` cookie storing the JWT session token.
 - `SALT_ROUNDS`: Optional bcrypt salt rounds (defaults to `10`).
 - `API_BASE_URL`: Base URL targeted by integration tests (defaults to `http://localhost:5000`).
 
@@ -156,6 +168,63 @@ Other client scripts:
     - `409 Conflict`: `{ "success": false, "message": "User already exists, please login!" }`
     - `500 Internal Server Error`: Unexpected server error
 
+- **POST** `/api/auth/login`
+  - **Middleware:** `verifyExistingSession` (rejects with `400` if already logged in)
+  - **Request Body:**
+    ```json
+    {
+      "email": "jane@example.com",
+      "password": "your-password"
+    }
+    ```
+  - **Responses:**
+    - `200 OK`: Sets signed `httpOnly` cookie (`COOKIE_KEY`) and returns `{ "success": true, "message": "User logged in successfully." }`
+    - `400 Bad Request`: Validation error or active session already exists
+    - `401 Unauthorized`: Invalid password
+    - `404 Not Found`: User not found
+    - `500 Internal Server Error`: Unexpected server error
+
+- **GET** `/api/auth/logout`
+  - **Responses:**
+    - `200 OK`: Clears `COOKIE_KEY` cookie and returns `{ "success": true, "message": "Logged out " }`
+    - `500 Internal Server Error`: Unexpected server error
+
+### Events (`/api/events`)
+- **POST** `/api/events` *(Admin only)*
+  - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`) → `requireAdmin` (enforces `role === 'admin'`)
+  - **Request Body:**
+    ```json
+    {
+      "event_code": "EVT-2027-01",
+      "name": "Summer Concert",
+      "description": "Live music event",
+      "category": "concert",
+      "venue": "Main Auditorium",
+      "starts_at": "2027-06-15T18:00:00.000Z",
+      "ends_at": "2027-06-15T21:00:00.000Z",
+      "ticket_price": 49.99,
+      "total_seats": 100,
+      "seats_available": 100
+    }
+    ```
+    - `event_code` (required, non-empty string, max 50 chars, unique)
+    - `name` (required, non-empty string, max 200 chars)
+    - `description` (optional, string or `null`)
+    - `category` (optional, enum: `"concert"`, `"conference"`, `"sports"`, `"theatre"`, `"other"`; defaults to `"other"`)
+    - `venue` (required, non-empty string, max 200 chars)
+    - `starts_at` (required, valid ISO/date string)
+    - `ends_at` (optional, valid ISO/date string strictly later than `starts_at`)
+    - `ticket_price` (required, non-negative number within `DECIMAL(10, 2)` precision, i.e., `< 100000000`)
+    - `total_seats` (required, whole number `>= 1` and `<= 2147483647`)
+    - `seats_available` (required, whole number `>= 0` and `<= total_seats`)
+  - **Responses:**
+    - `201 Created`: `{ "success": true, "message": "Event created successfully.", "data": { ... } }`
+    - `400 Bad Request`: Validation error (missing/invalid fields, invalid category, out-of-range seats/price, or `ends_at <= starts_at`)
+    - `401 Unauthorized`: Missing or invalid authentication cookie
+    - `403 Forbidden`: Authenticated user does not have the `admin` role
+    - `409 Conflict`: Duplicate `event_code`
+    - `500 Internal Server Error`: Unexpected server error
+
 ## Testing
 
 Integration tests use Mocha and Chai against a running server and PostgreSQL database.
@@ -167,6 +236,8 @@ Integration tests use Mocha and Chai against a running server and PostgreSQL dat
 ```bash
 cd server
 npx mocha tests/integration/user/register.test.js
+npx mocha tests/integration/user/login.test.js
+npx mocha tests/integration/events/eventCreation.test.js
 ```
 
 Or using the test runner script:
