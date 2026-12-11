@@ -3,6 +3,7 @@ import express from "express";
 import morgan from "morgan";
 import cookieParser from "cookie-parser";
 import authRoute from "./routes/auth.route.js";
+import eventRoute from "./routes/event.route.js";
 const app = express();
 const port = process.env.PORT || 5000;
 
@@ -14,6 +15,7 @@ app.get("/health", (req, res) => {
 });
 
 app.use('/api/auth',authRoute);
+app.use('/api/events', eventRoute);
 
 app.listen(port, () => {
   console.log(`Health check server listening on port ${port}`);
