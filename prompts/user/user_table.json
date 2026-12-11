@@ -1,0 +1,392 @@
+{
+  "responderUsername": "GitHub Copilot",
+  "initialLocation": "panel",
+  "requests": [
+    {
+      "requestId": "request_8c15bc7c-f6b9-4d46-846d-82ffed0b864c",
+      "message": {
+        "parts": [
+          {
+            "range": {
+              "start": 0,
+              "endExclusive": 335
+            },
+            "editorRange": {
+              "startLineNumber": 1,
+              "startColumn": 1,
+              "endLineNumber": 4,
+              "endColumn": 31
+            },
+            "text": "server\\model\\migrations\\schema\\vrsn_001.sql in this file create a table named users\r\nwith this columns id (bigint), name length 100 char, email length 100 char, password length 255 char, role default user, created_at ddefault time now, everything will be not null\r\ncreate enum with user role admin, user\r\ndatabse I will use: PostgreSQL",
+            "kind": "text"
+          }
+        ],
+        "text": "server\\model\\migrations\\schema\\vrsn_001.sql in this file create a table named users\r\nwith this columns id (bigint), name length 100 char, email length 100 char, password length 255 char, role default user, created_at ddefault time now, everything will be not null\r\ncreate enum with user role admin, user\r\ndatabse I will use: PostgreSQL"
+      },
+      "variableData": {
+        "variables": []
+      },
+      "response": [
+        {
+          "kind": "autoModeResolution",
+          "resolved": {
+            "id": "gpt-6-luna",
+            "name": "gpt-6-luna",
+            "reason": "Copilot Fusion selected GPT-6 Luna because it was the best choice out of the models available in your plan."
+          },
+          "fusion": true
+        },
+        {
+          "value": "I’ll check the surrounding migration conventions and the target file, then add the PostgreSQL enum and `users` table.",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        },
+        {
+          "kind": "toolInvocationSerialized",
+          "invocationMessage": {
+            "value": "Read [](file:///d%3A/Incubyte%20Software%20Craft%20intern/Kata)",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "pastTenseMessage": {
+            "value": "Find files matching `server\\model\\migrations\\schema\\*.sql`",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "isConfirmed": {
+            "type": 1
+          },
+          "isComplete": true,
+          "source": {
+            "type": "internal",
+            "label": "Built-In"
+          },
+          "toolSpecificData": {
+            "kind": "search"
+          },
+          "toolCallId": "call_c891e89242f944fc9a0fcf847058b55b",
+          "toolId": "glob",
+          "summary": {
+            "kind": "search",
+            "queries": [
+              "server\\model\\migrations\\schema\\*.sql"
+            ],
+            "searchKind": "files"
+          },
+          "startedAt": 1796978106427,
+          "completedAt": 1796978106773
+        },
+        {
+          "kind": "toolInvocationSerialized",
+          "invocationMessage": {
+            "value": "Read [](file:///d%3A/Incubyte%20Software%20Craft%20intern/Kata/server/model/migrations)",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "pastTenseMessage": {
+            "value": "Search for `CREATE\\s+(TYPE|TABLE)|created_at|role`",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "isConfirmed": {
+            "type": 1
+          },
+          "isComplete": true,
+          "source": {
+            "type": "internal",
+            "label": "Built-In"
+          },
+          "toolSpecificData": {
+            "kind": "search"
+          },
+          "toolCallId": "call_972745f31f5a4703b05cd85e872f2d9f",
+          "toolId": "rg",
+          "summary": {
+            "kind": "search",
+            "queries": [
+              "CREATE\\s+(TYPE|TABLE)|created_at|role"
+            ],
+            "searchKind": "text"
+          },
+          "startedAt": 1796978106440,
+          "completedAt": 1796978106778
+        },
+        {
+          "kind": "toolInvocationSerialized",
+          "invocationMessage": "Check worktree and read target migration",
+          "isConfirmed": {
+            "type": 1
+          },
+          "isComplete": true,
+          "source": {
+            "type": "internal",
+            "label": "Built-In"
+          },
+          "toolSpecificData": {
+            "kind": "terminal",
+            "commandLine": {
+              "original": "git status --short; Get-Content -Raw 'server\\model\\migrations\\schema\\vrsn_001.sql'"
+            },
+            "editable": false,
+            "intention": "Check worktree and read target migration",
+            "language": "shellscript",
+            "terminalToolSessionId": "{\"terminal\":\"agenthost-terminal://shell/f8989a30-a5ab-4fa7-991b-297d4a732e82/call_c069400727b641cdbad4f96eef0cfba7?%7B%22storage%22%3A%22ahp-session%3A%2Ff8989a30-a5ab-4fa7-991b-297d4a732e82%22%2C%22session%22%3A%22ahp-session%3A%2Ff8989a30-a5ab-4fa7-991b-297d4a732e82%22%2C%22chat%22%3A%22ahp-chat%3A%2Fe3b6ace8-d5e1-4c77-8712-1a02ded9fdc3%22%2C%22toolCallId%22%3A%22call_c069400727b641cdbad4f96eef0cfba7%22%7D\",\"session\":\"ahp-session:/f8989a30-a5ab-4fa7-991b-297d4a732e82\"}",
+            "terminalCommandUri": {
+              "$mid": 1,
+              "path": "/f8989a30-a5ab-4fa7-991b-297d4a732e82/call_c069400727b641cdbad4f96eef0cfba7",
+              "scheme": "agenthost-terminal",
+              "authority": "shell",
+              "query": "{\"storage\":\"ahp-session:/f8989a30-a5ab-4fa7-991b-297d4a732e82\",\"session\":\"ahp-session:/f8989a30-a5ab-4fa7-991b-297d4a732e82\",\"chat\":\"ahp-chat:/e3b6ace8-d5e1-4c77-8712-1a02ded9fdc3\",\"toolCallId\":\"call_c069400727b641cdbad4f96eef0cfba7\"}"
+            },
+            "isPty": false,
+            "terminalCommandOutput": {
+              "text": " M server/index.js\r\n M server/package-lock.json\r\n M server/package.json\r\n?? prompts/\r\n?? server/model/\r\n"
+            },
+            "terminalCommandState": {
+              "exitCode": 0
+            }
+          },
+          "toolCallId": "call_c069400727b641cdbad4f96eef0cfba7",
+          "toolId": "powershell",
+          "summary": {
+            "kind": "command"
+          },
+          "startedAt": 1796978106456,
+          "completedAt": 1796978107957
+        },
+        {
+          "kind": "thinking",
+          "id": "7f754097-f1a1-4f1f-b7e1-2d72ea619a9b",
+          "value": "**Considering SQL type and table structure**\n\nI'm creating a user role type as an ENUM with values 'admin' and 'user'. Then, I’m defining a users table with various essential fields, ensuring the primary key is BIGINT and inherently not null. The created_at field may need a TIMESTAMP WITH TIME ZONE and defaults to the current time. I'm thinking about potential conflicts with the Postgres enum identifier for user_role, but that seems okay for now. I just need to add the file and apply the patch!",
+          "reasoningTimingSource": "provider",
+          "reasoningStartedAt": 1796978115904,
+          "reasoningDurationMs": 1154,
+          "generatedTitle": "Considering SQL type and table structure"
+        },
+        {
+          "kind": "toolInvocationSerialized",
+          "presentation": "hidden",
+          "invocationMessage": {
+            "value": "Edit [](file:///d%3A/Incubyte%20Software%20Craft%20intern/Kata/server/model/migrations/schema/vrsn_001.sql)",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "pastTenseMessage": {
+            "value": "Edit [](file:///d%3A/Incubyte%20Software%20Craft%20intern/Kata/server/model/migrations/schema/vrsn_001.sql)",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "isConfirmed": {
+            "type": 1
+          },
+          "isComplete": true,
+          "source": {
+            "type": "internal",
+            "label": "Built-In"
+          },
+          "toolCallId": "custom_call_f1269876d1fe4c958863a2bde37a32ad",
+          "toolId": "apply_patch",
+          "summary": {
+            "kind": "edit",
+            "resources": [
+              {
+                "uri": {
+                  "$mid": 1,
+                  "external": "file:///d%3A/Incubyte%20Software%20Craft%20intern/Kata/server/model/migrations/schema/vrsn_001.sql",
+                  "path": "/d:/Incubyte Software Craft intern/Kata/server/model/migrations/schema/vrsn_001.sql",
+                  "scheme": "file"
+                }
+              }
+            ]
+          },
+          "startedAt": 1796978117069,
+          "completedAt": 1796978117490
+        },
+        {
+          "kind": "externalEdit",
+          "uri": {
+            "$mid": 1,
+            "external": "file:///d%3A/Incubyte%20Software%20Craft%20intern/Kata/server/model/migrations/schema/vrsn_001.sql",
+            "path": "/d:/Incubyte Software Craft intern/Kata/server/model/migrations/schema/vrsn_001.sql",
+            "scheme": "file"
+          },
+          "editKind": "edit",
+          "beforeContentUri": {
+            "$mid": 1,
+            "path": "/d:/Incubyte Software Craft intern/Kata/server/model/migrations/schema/vrsn_001.sql",
+            "scheme": "vscode-agent-host",
+            "authority": "local",
+            "query": "_ah=eyJzY2hlbWUiOiJzZXNzaW9uLWRiIiwicXVlcnkiOiJ7XCJzZXNzaW9uVXJpXCI6XCJhaHAtc2Vzc2lvbjovZjg5ODlhMzAtYTVhYi00ZmE3LTk5MWItMjk3ZDRhNzMyZTgyXCIsXCJ0b29sQ2FsbElkXCI6XCJjdXN0b21fY2FsbF9mMTI2OTg3NmQxZmU0Yzk1ODg2M2EyYmRlMzdhMzJhZFwiLFwiZmlsZVBhdGhcIjpcImQ6XFxcXEluY3VieXRlIFNvZnR3YXJlIENyYWZ0IGludGVyblxcXFxLYXRhXFxcXHNlcnZlclxcXFxtb2RlbFxcXFxtaWdyYXRpb25zXFxcXHNjaGVtYVxcXFx2cnNuXzAwMS5zcWxcIixcInBhcnRcIjpcImJlZm9yZVwifSIsImNvbnRlbnRSZWYiOnRydWUsImZpbGVVcmkiOiJmaWxlOi8vL2QlM0EvSW5jdWJ5dGUlMjBTb2Z0d2FyZSUyMENyYWZ0JTIwaW50ZXJuL0thdGEvc2VydmVyL21vZGVsL21pZ3JhdGlvbnMvc2NoZW1hL3Zyc25fMDAxLnNxbCJ9"
+          },
+          "afterContentUri": {
+            "$mid": 1,
+            "path": "/d:/Incubyte Software Craft intern/Kata/server/model/migrations/schema/vrsn_001.sql",
+            "scheme": "vscode-agent-host",
+            "authority": "local",
+            "query": "_ah=eyJzY2hlbWUiOiJzZXNzaW9uLWRiIiwicXVlcnkiOiJ7XCJzZXNzaW9uVXJpXCI6XCJhaHAtc2Vzc2lvbjovZjg5ODlhMzAtYTVhYi00ZmE3LTk5MWItMjk3ZDRhNzMyZTgyXCIsXCJ0b29sQ2FsbElkXCI6XCJjdXN0b21fY2FsbF9mMTI2OTg3NmQxZmU0Yzk1ODg2M2EyYmRlMzdhMzJhZFwiLFwiZmlsZVBhdGhcIjpcImQ6XFxcXEluY3VieXRlIFNvZnR3YXJlIENyYWZ0IGludGVyblxcXFxLYXRhXFxcXHNlcnZlclxcXFxtb2RlbFxcXFxtaWdyYXRpb25zXFxcXHNjaGVtYVxcXFx2cnNuXzAwMS5zcWxcIixcInBhcnRcIjpcImFmdGVyXCJ9IiwiY29udGVudFJlZiI6dHJ1ZSwiZmlsZVVyaSI6ImZpbGU6Ly8vZCUzQS9JbmN1Ynl0ZSUyMFNvZnR3YXJlJTIwQ3JhZnQlMjBpbnRlcm4vS2F0YS9zZXJ2ZXIvbW9kZWwvbWlncmF0aW9ucy9zY2hlbWEvdnJzbl8wMDEuc3FsIn0"
+          },
+          "diff": {
+            "added": 10,
+            "removed": 0
+          },
+          "undoStopId": "custom_call_f1269876d1fe4c958863a2bde37a32ad"
+        },
+        {
+          "kind": "toolInvocationSerialized",
+          "invocationMessage": {
+            "value": "Read [](file:///d%3A/Incubyte%20Software%20Craft%20intern/Kata/server/model/migrations/schema/vrsn_001.sql)",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "pastTenseMessage": {
+            "value": "Read [](file:///d%3A/Incubyte%20Software%20Craft%20intern/Kata/server/model/migrations/schema/vrsn_001.sql)",
+            "isTrusted": false,
+            "supportThemeIcons": false,
+            "supportHtml": false,
+            "supportAlertSyntax": false
+          },
+          "isConfirmed": {
+            "type": 1
+          },
+          "isComplete": true,
+          "source": {
+            "type": "internal",
+            "label": "Built-In"
+          },
+          "resultDetails": {
+            "input": "{\n  \"path\": \"D:\\\\Incubyte Software Craft intern\\\\Kata\\\\server\\\\model\\\\migrations\\\\schema\\\\vrsn_001.sql\"\n}",
+            "inputLanguage": "json",
+            "output": [
+              {
+                "type": "embed",
+                "value": "\ndiff --git a/D:/Incubyte Software Craft intern/Kata/server/model/migrations/schema/vrsn_001.sql b/D:/Incubyte Software Craft intern/Kata/server/model/migrations/schema/vrsn_001.sql\nindex 0000000..0000000 100644\n--- a/D:/Incubyte Software Craft intern/Kata/server/model/migrations/schema/vrsn_001.sql\n+++ b/D:/Incubyte Software Craft intern/Kata/server/model/migrations/schema/vrsn_001.sql\n@@ -1,10 +1,10 @@\n CREATE TYPE user_role AS ENUM ('admin', 'user');\n \n CREATE TABLE users (\n     id BIGINT PRIMARY KEY,\n     name VARCHAR(100) NOT NULL,\n     email VARCHAR(100) NOT NULL,\n     password VARCHAR(255) NOT NULL,\n     role user_role NOT NULL DEFAULT 'user',\n     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP\n );\n",
+                "isText": true,
+                "mimeType": "text/plain"
+              }
+            ],
+            "isError": false
+          },
+          "toolCallId": "call_6f082aa4500446c48c30778b074521f5",
+          "toolId": "view",
+          "summary": {
+            "kind": "read",
+            "resources": [
+              {
+                "uri": {
+                  "$mid": 1,
+                  "path": "/D:/Incubyte Software Craft intern/Kata/server/model/migrations/schema/vrsn_001.sql",
+                  "scheme": "file"
+                }
+              }
+            ]
+          },
+          "startedAt": 1796978119936,
+          "completedAt": 1796978120266
+        },
+        {
+          "value": "Added the `user_role` enum and `users` table to [vrsn_001.sql](</D:/Incubyte Software Craft intern/Kata/server/model/migrations/schema/vrsn_001.sql>). All columns are `NOT NULL`; `id` is the primary key, `role` defaults to `'user'`, and `created_at` defaults to `CURRENT_TIMESTAMP`.\n\nI verified the migration contents. **Note:** `id` is not auto-generated; it must be supplied when inserting a user.",
+          "isTrusted": false,
+          "supportThemeIcons": false,
+          "supportHtml": false
+        }
+      ],
+      "agent": {
+        "id": "agent-host-copilotcli",
+        "name": "agent-host-copilotcli",
+        "fullName": "Copilot",
+        "description": "Copilot SDK agent running in the local agent host process",
+        "extensionId": {
+          "value": "vscode.agent-host",
+          "_lower": "vscode.agent-host"
+        },
+        "extensionPublisherId": "vscode",
+        "extensionDisplayName": "Agent Host",
+        "isDefault": false,
+        "isDynamic": true,
+        "isCore": true,
+        "metadata": {
+          "themeIcon": {
+            "id": "copilot"
+          }
+        },
+        "slashCommands": [],
+        "locations": [
+          "panel"
+        ],
+        "modes": [
+          "agent",
+          "ask"
+        ],
+        "disambiguation": []
+      },
+      "timestamp": 1796978094767,
+      "modelId": "agent-host-copilotcli:auto",
+      "modelConfiguration": {
+        "tier": "balance",
+        "vscode.modelConfiguration.tier.source": "default"
+      },
+      "modeInfo": {
+        "kind": "agent",
+        "isBuiltin": true,
+        "telemetryModeId": "agent",
+        "telemetryModeName": "agent",
+        "permissionLevel": "default"
+      },
+      "responseId": "response_5a3a2ffd-970a-4f3c-a459-7a623534f672",
+      "result": {
+        "timings": {
+          "firstProgress": 10671,
+          "totalElapsed": 28492
+        },
+        "details": "Copilot Fusion (gpt-6-luna) • 0.5 credits",
+        "metadata": {
+          "resolvedModel": "gpt-6-luna"
+        }
+      },
+      "responseMarkdownInfo": [],
+      "followups": [],
+      "modelState": {
+        "value": 1,
+        "completedAt": 1796978123602
+      },
+      "contentReferences": [],
+      "codeCitations": [],
+      "responseTimestamp": 1796978094767,
+      "timeSpentWaiting": 0,
+      "promptTokens": 28274,
+      "completionTokens": 1023,
+      "lastCallCompletionTokens": 109,
+      "latestModelCall": {
+        "duration": 3127,
+        "outputTokens": 109
+      },
+      "copilotCredits": 0.4873285,
+      "modelTotals": [
+        {
+          "model": "gpt-6-luna",
+          "inputTokens": 110954,
+          "cachedTokens": 82671,
+          "outputTokens": 1023
+        }
+      ],
+      "sessionCopilotCredits": 0.450254,
+      "sessionCopilotCreditsStatus": "complete",
+      "elapsedMs": 28835
+    }
+  ]
+}
