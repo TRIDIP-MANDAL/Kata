@@ -1,0 +1,41 @@
+
+
+  POST /api/events
+    [32m✔[39m creates an event when all valid fields are provided (673ms)
+    [32m✔[39m creates an event when optional fields are omitted and defaults category to 'other' (231ms)
+    [32m✔[39m allows valid boundary values: zero ticket_price, zero seats_available, and seats_available equal to total_seats (271ms)
+    [32m✔[39m rejects event creation when seats_available exceeds total_seats (295ms)
+    [32m✔[39m rejects a category outside the event_category enum (362ms)
+    [32m✔[39m rejects event creation without authentication
+    [32m✔[39m rejects event creation with an invalid auth cookie
+    [32m✔[39m rejects a duplicate event_code without creating a second event (297ms)
+    [32m✔[39m rejects event creation when required field 'event_code' is missing (336ms)
+    [32m✔[39m rejects event creation when required field 'name' is missing (314ms)
+    [32m✔[39m rejects event creation when required field 'venue' is missing (269ms)
+    [32m✔[39m rejects event creation when required field 'starts_at' is missing (398ms)
+    [32m✔[39m rejects event creation when required field 'ticket_price' is missing (309ms)
+    [32m✔[39m rejects event creation when required field 'total_seats' is missing (316ms)
+    [32m✔[39m rejects event creation when required field 'seats_available' is missing (254ms)
+    [32m✔[39m rejects event creation when 'event_code' is empty or whitespace (287ms)
+    [32m✔[39m rejects event creation when 'name' is empty or whitespace (182ms)
+    [32m✔[39m rejects event creation when 'venue' is empty or whitespace (286ms)
+    [32m✔[39m rejects ticket_price when provided as a non-numeric string (374ms)
+    [32m✔[39m rejects negative ticket_price (307ms)
+    [32m✔[39m rejects invalid total_seats (0) (225ms)
+    [32m✔[39m rejects invalid total_seats (-5) (263ms)
+    [32m✔[39m rejects invalid total_seats (10.5) (225ms)
+    [32m✔[39m rejects invalid total_seats ("ten") (318ms)
+    [32m✔[39m rejects invalid seats_available (-1) (285ms)
+    [32m✔[39m rejects invalid seats_available (10.5) (226ms)
+    [32m✔[39m rejects invalid seats_available ("five") (362ms)
+    [32m✔[39m rejects an invalid starts_at date string (313ms)
+    [32m✔[39m rejects an invalid ends_at date string (248ms)
+    [32m✔[39m rejects when ends_at is equal to or earlier than starts_at (211ms)
+    [32m✔[39m rejects ticket_price exceeding DECIMAL(10, 2) precision (308ms)
+    [32m✔[39m rejects total_seats and seats_available exceeding 32-bit INTEGER max (257ms)
+    [32m✔[39m rejects string fields exceeding column length limits (event_code > 50, name > 200, venue > 200) (335ms)
+    [32m✔[39m rejects event creation when authenticated user is not an admin (279ms)
+
+
+  34 passing (10s)
+

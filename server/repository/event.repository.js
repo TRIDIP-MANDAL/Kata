@@ -61,4 +61,22 @@ const createEvent = async (data) => {
   );
 };
 
-export { createEvent, findEventByCode };
+const findUpcomingEvents = async ({ limit, offset }) => {
+  return dbConnection.query(
+    `SELECT id::text AS id,
+            event_code AS "eventCode",
+            name,
+            venue,
+            category::text AS category,
+            starts_at AS "startsAt",
+            ticket_price::float8 AS "ticketPrice",
+            seats_available AS "seatsAvailable"
+     FROM events
+     WHERE starts_at > CURRENT_TIMESTAMP
+     ORDER BY starts_at ASC, id ASC
+     LIMIT $1 OFFSET $2`,
+    [limit, offset],
+  );
+};
+
+export { createEvent, findEventByCode, findUpcomingEvents };

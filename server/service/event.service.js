@@ -1,5 +1,9 @@
 import { ConflictError, ValidationError } from '../exception/CustomError.js';
-import { createEvent, findEventByCode } from '../repository/event.repository.js';
+import {
+  createEvent,
+  findEventByCode,
+  findUpcomingEvents,
+} from '../repository/event.repository.js';
 
 const VALID_CATEGORIES = new Set(['concert', 'conference', 'sports', 'theatre', 'other']);
 const MAX_INT_32 = 2147483647;
@@ -150,4 +154,29 @@ const createEventFlow = async (payload, userId) => {
   }
 };
 
-export { createEventFlow };
+const DEFAULT_PAGE = 1;
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 100;
+
+const parsePositiveIntParam = (value, fieldName, defaultValue) => {
+  if (value === undefined) {
+    return defaultValue;
+  }
+  const parsed = Number(value);
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    throw new ValidationError(`${fieldName} must be a positive integer.`);
+  }
+  return parsed;
+};
+
+const getAllEventsFlow = async (query = {}) => {
+  const page = parsePositiveIntParam(query.page, 'page', DEFAULT_PAGE);
+  const rawLimit = parsePositiveIntParam(query.limit, 'limit', DEFAULT_LIMIT);
+  const limit = Math.min(rawLimit, MAX_LIMIT);
+  const offset = (page - 1) * limit;
+
+  const result = await findUpcomingEvents({ limit, offset });
+  return result.rows;
+};
+
+export { createEventFlow, getAllEventsFlow };

@@ -1,5 +1,5 @@
 import { AppError } from '../exception/CustomError.js';
-import { createEventFlow } from '../service/event.service.js';
+import { createEventFlow, getAllEventsFlow } from '../service/event.service.js';
 
 const handleError = (
   res,
@@ -32,4 +32,17 @@ const createEvent = async (req, res) => {
   }
 };
 
-export { createEvent };
+const getAllEvents = async (req, res) => {
+  try {
+    const events = await getAllEventsFlow(req.query);
+    return res.status(200).json({
+      success: true,
+      message: 'Events retrieved successfully.',
+      data: events,
+    });
+  } catch (error) {
+    return handleError(res, error, 'Unable to fetch events. Please try again later.');
+  }
+};
+
+export { createEvent, getAllEvents };

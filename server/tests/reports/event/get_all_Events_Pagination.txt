@@ -1,0 +1,17 @@
+
+
+  GET /api/events
+    [32m✔[39m returns 200 and an array of events with expected public fields for a logged-in user (1105ms)
+    [32m✔[39m returns 401 when no token is provided
+    [32m✔[39m returns 401 for an expired token or a token signed with the wrong secret
+    [32m✔[39m excludes events whose starts_at is in the past (including 1 second ago) (555ms)
+    [32m✔[39m includes an event starting 1 minute from now (562ms)
+    [32m✔[39m returns upcoming events sorted by startsAt ascending (soonest first) (509ms)
+    [32m✔[39m still lists an upcoming event with seats_available = 0 so the frontend can show Sold out (625ms)
+    [32m✔[39m returns 200 with an empty array when there are no events or only past events (558ms)
+    [32m✔[39m supports pagination (?page=2&limit=5) with no overlap and returns [] for out-of-range page (702ms)
+    [32m✔[39m returns no internal fields in the event objects (668ms)
+
+
+  10 passing (5s)
+
