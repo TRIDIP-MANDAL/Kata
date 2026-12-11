@@ -51,10 +51,10 @@ Kata/
 │   │   └── event.route.js          # /api/events router
 │   ├── service/
 │   │   ├── auth.service.js         # Registration/login validation & business logic
-│   │   └── event.service.js        # Event validation, creation, listing, search & update logic
+│   │   └── event.service.js        # Event validation, creation, listing, search, update & delete logic
 │   ├── tests/
 │   │   ├── integration/
-│   │   │   ├── events/             # Event integration tests (eventCreation, getAllEvents, eventsSearchFilter, updateEvent)
+│   │   │   ├── events/             # Event integration tests (eventCreation, getAllEvents, eventsSearchFilter, updateEvent, deleteEvent)
 │   │   │   └── user/               # User integration tests (register, login)
 │   │   ├── reports/                # Saved test run outputs
 │   │   └── test_runner.sh          # Mocha test runner script
@@ -302,6 +302,23 @@ Other client scripts:
     - `409 Conflict`: Duplicate `event_code` (case-insensitive) or `total_seats` reduced below booked seat count
     - `500 Internal Server Error`: Unexpected server error
 
+- **DELETE** `/api/events/:id` *(Admin only)*
+  - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`) → `requireAdmin` (enforces `role === 'admin'`)
+  - **Path Parameters:**
+    - `id` (required, positive integer event ID)
+  - **Behavior:**
+    - Locks the target event row inside a database transaction (`SELECT ... FOR UPDATE`).
+    - Rejects deletion with `409 Conflict` if the event has confirmed bookings (or triggers a foreign-key constraint violation).
+    - Deletes only the specified event so it no longer appears in `GET /api/events` or `GET /api/events/search`.
+  - **Responses:**
+    - `200 OK`: `{ "success": true, "message": "Event deleted successfully." }`
+    - `400 Bad Request`: Non-numeric, non-positive, or out-of-range `id`
+    - `401 Unauthorized`: Missing, expired, or invalid authentication cookie
+    - `403 Forbidden`: Authenticated user does not have the `admin` role
+    - `404 Not Found`: Event ID does not exist
+    - `409 Conflict`: `{ "success": false, "message": "Cannot delete event with confirmed bookings." }`
+    - `500 Internal Server Error`: Unexpected server error
+
 ## Testing
 
 Integration tests use Mocha and Chai against a running server and PostgreSQL database.
@@ -318,6 +335,7 @@ npx mocha tests/integration/events/eventCreation.test.js
 npx mocha tests/integration/events/getAllEvents.test.js
 npx mocha tests/integration/events/eventsSearchFilter.test.js
 npx mocha tests/integration/events/updateEvent.test.js
+npx mocha tests/integration/events/deleteEvent.test.js
 ```
 
 Or using the test runner script:
