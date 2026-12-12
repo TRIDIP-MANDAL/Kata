@@ -3,6 +3,7 @@ import { getUpcomingEvents, searchEvents } from '../../api/events.api.js';
 import EventCard from '../../components/cards/EventCard.jsx';
 import Button from '../../components/ui/Button.jsx';
 import EventFilters from './EventFilters.jsx';
+import BookEventModal from '../bookings/BookEventModal.jsx';
 
 const INITIAL_FILTERS = {
   name: '',
@@ -53,6 +54,8 @@ function EventsDashboard({ onBookEvent }) {
   const [isFiltering, setIsFiltering] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [selectedEvent, setSelectedEvent] = useState(null);
+  const [bookingMessage, setBookingMessage] = useState('');
   const debounceTimerRef = useRef(null);
 
   const loadUpcoming = useCallback(async () => {
@@ -138,9 +141,36 @@ function EventsDashboard({ onBookEvent }) {
     loadUpcoming();
   };
 
+  const handleBookClick = (event) => {
+    setBookingMessage('');
+    setSelectedEvent(event);
+    onBookEvent?.(event);
+  };
+
+  const handleBookingSuccess = (eventId, ticketsBooked, message) => {
+    setEvents((prev) =>
+      prev.map((ev) =>
+        ev.id === eventId
+          ? { ...ev, seatsAvailable: Math.max(0, Number(ev.seatsAvailable) - ticketsBooked) }
+          : ev,
+      ),
+    );
+    setSelectedEvent(null);
+    setBookingMessage(message);
+  };
+
   return (
     <section className="mx-auto max-w-6xl px-4 py-6">
       <h1 className="mb-4 text-2xl font-semibold text-gray-900">Upcoming Events</h1>
+
+      {bookingMessage && (
+        <p
+          role="status"
+          className="mb-4 rounded-md border border-green-200 bg-green-50 px-4 py-2 text-sm text-green-800"
+        >
+          {bookingMessage}
+        </p>
+      )}
 
       <EventFilters
         filters={filters}
@@ -171,9 +201,17 @@ function EventsDashboard({ onBookEvent }) {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} onBook={onBookEvent} />
+            <EventCard key={event.id} event={event} onBook={handleBookClick} />
           ))}
         </div>
+      )}
+
+      {selectedEvent && (
+        <BookEventModal
+          event={selectedEvent}
+          onClose={() => setSelectedEvent(null)}
+          onSuccess={handleBookingSuccess}
+        />
       )}
     </section>
   );
