@@ -46,3 +46,24 @@ export async function searchEvents(filters = {}) {
 
   return data;
 }
+
+export async function createEvent(payload) {
+  const response = await fetch(`${API_BASE_URL}/events`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(data.message || 'Unable to create event. Please try again.');
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}

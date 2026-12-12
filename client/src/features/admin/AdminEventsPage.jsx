@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { getUpcomingEvents } from '../../api/events.api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Button from '../../components/ui/Button.jsx';
+import AddEventModal from './AddEventModal.jsx';
 
 const formatEventDate = (isoDate) => {
   if (!isoDate) return '';
@@ -34,6 +35,7 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
   const [events, setEvents] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
+  const [isAddOpen, setIsAddOpen] = useState(false);
 
   const loadEvents = useCallback(async () => {
     setIsLoading(true);
@@ -64,11 +66,30 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
     return null;
   }
 
+  const handleAddClick = () => {
+    setIsAddOpen(true);
+    onAddEvent?.();
+  };
+
+  const handleAddSuccess = (createdEvent) => {
+    if (createdEvent) {
+      const normalized = {
+        ...createdEvent,
+        eventCode: createdEvent.eventCode ?? createdEvent.event_code,
+        startsAt: createdEvent.startsAt ?? createdEvent.starts_at,
+        ticketPrice: createdEvent.ticketPrice ?? createdEvent.ticket_price,
+        seatsAvailable: createdEvent.seatsAvailable ?? createdEvent.seats_available,
+      };
+      setEvents((prev) => [...prev, normalized]);
+    }
+    setIsAddOpen(false);
+  };
+
   return (
     <section className="mx-auto max-w-6xl px-4 py-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold text-gray-900">Manage Events</h1>
-        <Button onClick={() => onAddEvent?.()}>Add Event</Button>
+        <Button onClick={handleAddClick}>Add Event</Button>
       </div>
 
       {isLoading ? (
@@ -126,6 +147,13 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
             </article>
           ))}
         </div>
+      )}
+
+      {isAddOpen && (
+        <AddEventModal
+          onClose={() => setIsAddOpen(false)}
+          onSuccess={handleAddSuccess}
+        />
       )}
     </section>
   );
