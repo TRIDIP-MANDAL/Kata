@@ -55,10 +55,10 @@ Kata/
 │   ├── service/
 │   │   ├── auth.service.js         # Registration/login validation & business logic
 │   │   ├── book.service.js         # Booking validation & business logic
-│   │   └── event.service.js        # Event validation, creation, listing, search, update & delete logic
+│   │   └── event.service.js        # Event validation, creation, listing, search, update, delete & seat addition logic
 │   ├── tests/
 │   │   ├── integration/
-│   │   │   ├── booking/            # Booking integration tests (createBooking)
+│   │   │   ├── booking/            # Booking & seat addition integration tests (createBooking, eventSeatAddition)
 │   │   │   ├── events/             # Event integration tests (eventCreation, getAllEvents, eventsSearchFilter, updateEvent, deleteEvent)
 │   │   │   └── user/               # User integration tests (register, login)
 │   │   ├── reports/                # Saved test run outputs
@@ -324,6 +324,28 @@ Other client scripts:
     - `409 Conflict`: `{ "success": false, "message": "Cannot delete event with confirmed bookings." }`
     - `500 Internal Server Error`: Unexpected server error
 
+- **POST** `/api/events/:id/add-seats` *(Admin only)*
+  - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`) → `requireAdmin` (enforces `role === 'admin'`)
+  - **Path Parameters:**
+    - `id` (required, positive integer event ID)
+  - **Request Body:**
+    ```json
+    {
+      "seats": 50
+    }
+    ```
+    - `seats` (required, whole number `>= 1` and `<= 2147483647`)
+  - **Behavior:**
+    - Atomically increments both `total_seats` and `seats_available` by `seats` in a single SQL `UPDATE` and updates `updated_at`.
+    - Works for both partially booked and sold-out (`seats_available = 0`) events.
+  - **Responses:**
+    - `200 OK`: `{ "success": true, "message": "Seats added successfully.", "data": { ... } }` (returns the updated event row)
+    - `400 Bad Request`: Invalid/non-numeric/non-positive `id`, missing/empty body, invalid `seats` (`0`, negative, decimal, string, `null`, or missing), or total seats exceeding the integer limit
+    - `401 Unauthorized`: Missing, expired, or invalid authentication cookie
+    - `403 Forbidden`: Authenticated user does not have the `admin` role
+    - `404 Not Found`: Event ID does not exist
+    - `500 Internal Server Error`: Unexpected server error
+
 ### Bookings (`/api/events/:id/book`)
 - **POST** `/api/events/:id/book` *(Authenticated users & admins)*
   - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`)
@@ -385,6 +407,7 @@ npx mocha tests/integration/events/eventsSearchFilter.test.js
 npx mocha tests/integration/events/updateEvent.test.js
 npx mocha tests/integration/events/deleteEvent.test.js
 npx mocha tests/integration/booking/createBooking.test.js
+npx mocha tests/integration/booking/eventSeatAddition.test.js
 ```
 
 Or using the test runner script:
