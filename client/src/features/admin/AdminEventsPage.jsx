@@ -4,6 +4,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import Button from '../../components/ui/Button.jsx';
 import AddEventModal from './AddEventModal.jsx';
 import DeleteEventModal from './DeleteEventModal.jsx';
+import AddSeatsModal from './AddSeatsModal.jsx';
 
 const formatEventDate = (isoDate) => {
   if (!isoDate) return '';
@@ -48,6 +49,7 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
   const [deletingEvent, setDeletingEvent] = useState(null);
+  const [addingSeatsEvent, setAddingSeatsEvent] = useState(null);
 
   const loadEvents = useCallback(async () => {
     setIsLoading(true);
@@ -115,6 +117,21 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
     setDeletingEvent(null);
   };
 
+  const handleAddSeatsClick = (event) => {
+    setAddingSeatsEvent(event);
+    onAddSeats?.(event);
+  };
+
+  const handleAddSeatsSuccess = (updatedEvent) => {
+    if (updatedEvent) {
+      const normalized = normalizeEvent(updatedEvent);
+      setEvents((prev) =>
+        prev.map((ev) => (ev.id === normalized.id ? normalized : ev)),
+      );
+    }
+    setAddingSeatsEvent(null);
+  };
+
   return (
     <section className="mx-auto max-w-6xl px-4 py-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -163,7 +180,7 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
                 <Button variant="secondary" onClick={() => handleEditClick(event)} className="flex-1">
                   Edit
                 </Button>
-                <Button variant="secondary" onClick={() => onAddSeats?.(event)} className="flex-1">
+                <Button variant="secondary" onClick={() => handleAddSeatsClick(event)} className="flex-1">
                   Add Seats
                 </Button>
                 <Button
@@ -199,6 +216,14 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
           event={deletingEvent}
           onClose={() => setDeletingEvent(null)}
           onSuccess={handleDeleteSuccess}
+        />
+      )}
+
+      {addingSeatsEvent && (
+        <AddSeatsModal
+          event={addingSeatsEvent}
+          onClose={() => setAddingSeatsEvent(null)}
+          onSuccess={handleAddSeatsSuccess}
         />
       )}
     </section>

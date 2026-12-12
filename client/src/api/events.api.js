@@ -105,3 +105,24 @@ export async function deleteEvent(eventId) {
 
   return data;
 }
+
+export async function addSeats(eventId, seats) {
+  const response = await fetch(`${API_BASE_URL}/events/${eventId}/add-seats`, {
+    method: 'POST',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ seats }),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(data.message || 'Unable to add seats. Please try again.');
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}

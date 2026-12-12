@@ -1,0 +1,12 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Incubyte Software Craft intern/Kata/client[39m
+
+ [32m✓[39m tests/integration/admin/addSeats.test.js [2m([22m[2m5 tests[22m[2m)[22m[33m 1239[2mms[22m[39m
+   [32m✓[39m AdminEventsPage - Add Seats [2m(5)[22m
+     [33m[2m✓[22m[39m calls the add-seats API with { seats } and updates the event seat count in the list[33m 414[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m   Start at [22m 03:31:30
+[2m   Duration [22m 2.77s[2m (tests 48%, environment 36%, import 14%, transform 2%)[22m
+
