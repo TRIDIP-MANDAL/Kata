@@ -88,3 +88,20 @@ export async function updateEvent(eventId, payload) {
 
   return data;
 }
+
+export async function deleteEvent(eventId) {
+  const response = await fetch(`${API_BASE_URL}/events/${eventId}`, {
+    method: 'DELETE',
+    credentials: 'include',
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(data.message || 'Unable to delete event. Please try again.');
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}

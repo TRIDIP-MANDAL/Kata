@@ -3,6 +3,7 @@ import { getUpcomingEvents } from '../../api/events.api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import Button from '../../components/ui/Button.jsx';
 import AddEventModal from './AddEventModal.jsx';
+import DeleteEventModal from './DeleteEventModal.jsx';
 
 const formatEventDate = (isoDate) => {
   if (!isoDate) return '';
@@ -46,6 +47,7 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
   const [error, setError] = useState('');
   const [isAddOpen, setIsAddOpen] = useState(false);
   const [editingEvent, setEditingEvent] = useState(null);
+  const [deletingEvent, setDeletingEvent] = useState(null);
 
   const loadEvents = useCallback(async () => {
     setIsLoading(true);
@@ -103,6 +105,16 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
     setEditingEvent(null);
   };
 
+  const handleDeleteClick = (event) => {
+    setDeletingEvent(event);
+    onDeleteEvent?.(event);
+  };
+
+  const handleDeleteSuccess = (deletedId) => {
+    setEvents((prev) => prev.filter((ev) => ev.id !== deletedId));
+    setDeletingEvent(null);
+  };
+
   return (
     <section className="mx-auto max-w-6xl px-4 py-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
@@ -156,7 +168,7 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
                 </Button>
                 <Button
                   variant="secondary"
-                  onClick={() => onDeleteEvent?.(event)}
+                  onClick={() => handleDeleteClick(event)}
                   className="flex-1 border-red-300 text-red-700 hover:bg-red-50"
                 >
                   Delete
@@ -179,6 +191,14 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
           event={editingEvent}
           onClose={() => setEditingEvent(null)}
           onSuccess={handleEditSuccess}
+        />
+      )}
+
+      {deletingEvent && (
+        <DeleteEventModal
+          event={deletingEvent}
+          onClose={() => setDeletingEvent(null)}
+          onSuccess={handleDeleteSuccess}
         />
       )}
     </section>

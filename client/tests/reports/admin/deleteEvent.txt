@@ -1,0 +1,10 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Incubyte Software Craft intern/Kata/client[39m
+
+ [32m✓[39m tests/integration/admin/deleteEvent.test.js [2m([22m[2m3 tests[22m[2m)[22m[33m 468[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 03:20:53
+[2m   Duration [22m 2.02s[2m (environment 51%, tests 26%, import 21%, transform 2%)[22m
+
