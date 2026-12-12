@@ -16,3 +16,33 @@ export async function getUpcomingEvents() {
 
   return data;
 }
+
+export async function searchEvents(filters = {}) {
+  const params = new URLSearchParams();
+
+  Object.entries(filters).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && String(value).trim() !== '') {
+      params.set(key, String(value).trim());
+    }
+  });
+
+  const query = params.toString();
+  const url = query
+    ? `${API_BASE_URL}/events/search?${query}`
+    : `${API_BASE_URL}/events/search`;
+
+  const response = await fetch(url, {
+    method: 'GET',
+    credentials: 'include',
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(data.message || 'Unable to search events. Please try again.');
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
