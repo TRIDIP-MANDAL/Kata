@@ -28,7 +28,7 @@ Kata/
 │   │   ├── api/
 │   │   │   ├── auth.api.js         # Auth API helpers (registerUser, loginUser, logoutUser)
 │   │   │   ├── bookings.api.js     # Booking API helpers (createBooking, getMyBookings, cancelBooking)
-│   │   │   └── events.api.js       # Events API helpers (getUpcomingEvents, searchEvents)
+│   │   │   └── events.api.js       # Events API helpers (getUpcomingEvents, searchEvents, createEvent, updateEvent, deleteEvent, addSeats)
 │   │   ├── components/             # Shared UI components
 │   │   │   ├── cards/
 │   │   │   │   └── EventCard.jsx   # Reusable event card (details, sold-out/started state, Book button)
@@ -37,15 +37,17 @@ Kata/
 │   │   ├── context/
 │   │   │   └── AuthContext.jsx     # Cookie-based auth context (persists user in localStorage)
 │   │   ├── features/
+│   │   │   ├── admin/              # AdminEventsPage, AddEventModal (create/edit), DeleteEventModal, AddSeatsModal
 │   │   │   ├── auth/               # LoginForm, LoginPage, RegisterForm, RegisterPage
 │   │   │   ├── bookings/           # BookEventModal, MyBookingsPage (ticket booking modal & my bookings list/cancel)
 │   │   │   └── events/             # EventsDashboard, EventFilters (upcoming events list, search & filters)
 │   │   ├── routes/                 # Client route definitions
-│   │   ├── App.jsx                 # Auth toggle (login/signup) & authenticated navigation (Events, My Bookings)
+│   │   ├── App.jsx                 # Auth toggle (login/signup) & authenticated navigation (Events, My Bookings, Admin Events for admins)
 │   │   ├── main.jsx
 │   │   └── index.css
 │   ├── tests/
 │   │   ├── integration/
+│   │   │   ├── admin/              # Admin integration tests (eventOptions, addEvent, updateEvent, deleteEvent, addSeats)
 │   │   │   ├── auth/               # Auth integration tests (login, register, authContext)
 │   │   │   ├── bookings/           # Booking integration tests (book, myBookings)
 │   │   │   └── events/             # Events integration tests (dashbrdUpcmngEvens, searchFilterEvents)
@@ -545,12 +547,18 @@ npx vitest run tests/integration/events/dashbrdUpcmngEvens.test.js
 npx vitest run tests/integration/events/searchFilterEvents.test.js
 npx vitest run tests/integration/bookings/book.test.js
 npx vitest run tests/integration/bookings/myBookings.test.js
+npx vitest run tests/integration/admin/eventOptions.test.js
+npx vitest run tests/integration/admin/addEvent.test.js
+npx vitest run tests/integration/admin/updateEvent.test.js
+npx vitest run tests/integration/admin/deleteEvent.test.js
+npx vitest run tests/integration/admin/addSeats.test.js
 ```
 
 Or run a feature folder together:
 
 ```bash
 cd client
+npx vitest run tests/integration/admin/
 npx vitest run tests/integration/auth/
 npx vitest run tests/integration/events/
 npx vitest run tests/integration/bookings/
