@@ -3,11 +3,13 @@ import { useAuth } from './context/AuthContext.jsx';
 import LoginPage from './features/auth/LoginPage.jsx';
 import RegisterPage from './features/auth/RegisterPage.jsx';
 import EventsDashboard from './features/events/EventsDashboard.jsx';
+import MyBookingsPage from './features/bookings/MyBookingsPage.jsx';
 import Button from './components/ui/Button.jsx';
 
 function App() {
   const { user, isAuthenticated, login, logout } = useAuth();
   const [mode, setMode] = useState('login');
+  const [activeView, setActiveView] = useState('events');
 
   if (isAuthenticated) {
     return (
@@ -20,14 +22,28 @@ function App() {
               </p>
               <p className="text-xs text-gray-600">{user?.email}</p>
             </div>
-            <Button onClick={logout} variant="secondary">
-              Logout
-            </Button>
+            <nav className="flex items-center gap-2">
+              <Button
+                onClick={() => setActiveView('events')}
+                variant={activeView === 'events' ? 'primary' : 'secondary'}
+              >
+                Events
+              </Button>
+              <Button
+                onClick={() => setActiveView('bookings')}
+                variant={activeView === 'bookings' ? 'primary' : 'secondary'}
+              >
+                My Bookings
+              </Button>
+              <Button onClick={logout} variant="secondary">
+                Logout
+              </Button>
+            </nav>
           </div>
         </header>
 
         <main>
-          <EventsDashboard />
+          {activeView === 'bookings' ? <MyBookingsPage /> : <EventsDashboard />}
         </main>
       </div>
     );
