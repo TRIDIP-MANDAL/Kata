@@ -50,7 +50,7 @@ Kata/
 │   │   └── event.repository.js     # Database queries for events
 │   ├── routes/
 │   │   ├── auth.route.js           # /api/auth router
-│   │   ├── book.route.js           # /api/events/:id/book router
+│   │   ├── book.route.js           # /api/events/:id/book and /api/bookings routers
 │   │   └── event.route.js          # /api/events router
 │   ├── service/
 │   │   ├── auth.service.js         # Registration/login validation & business logic
@@ -58,7 +58,7 @@ Kata/
 │   │   └── event.service.js        # Event validation, creation, listing, search, update, delete & seat addition logic
 │   ├── tests/
 │   │   ├── integration/
-│   │   │   ├── booking/            # Booking & seat addition integration tests (createBooking, eventSeatAddition)
+│   │   │   ├── booking/            # Booking & seat addition integration tests (createBooking, eventSeatAddition, getMyBookings)
 │   │   │   ├── events/             # Event integration tests (eventCreation, getAllEvents, eventsSearchFilter, updateEvent, deleteEvent)
 │   │   │   └── user/               # User integration tests (register, login)
 │   │   ├── reports/                # Saved test run outputs
@@ -346,7 +346,46 @@ Other client scripts:
     - `404 Not Found`: Event ID does not exist
     - `500 Internal Server Error`: Unexpected server error
 
-### Bookings (`/api/events/:id/book`)
+### Bookings (`/api/events/:id/book`, `/api/bookings`)
+- **GET** `/api/bookings/me` *(Authenticated users & admins)*
+  - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`)
+  - **Query Parameters:**
+    - `limit` (optional, positive integer, defaults to `20`; values above `100` are clamped to `100`)
+    - `cursor` (optional, opaque base64url JSON cursor `{ bookedAt, id }` returned as `pagination.nextCursor` from the previous page)
+  - **Behavior:**
+    - Returns only the authenticated user's own bookings.
+    - Uses keyset (cursor) pagination ordered newest first (`bookings.booked_at DESC, bookings.id DESC`) for consistent, duplicate- and gap-free paging even when new bookings arrive mid-scroll or share identical timestamps.
+    - Preserves microsecond precision by comparing `bookings.booked_at` against the cursor timestamp as `timestamp` (no timezone drift).
+  - **Responses:**
+    - `200 OK`:
+      ```json
+      {
+        "success": true,
+        "message": "Bookings fetched successfully.",
+        "data": [
+          {
+            "id": "12",
+            "user_id": "2",
+            "event_id": "1",
+            "num_tickets": 2,
+            "price_per_ticket": "49.99",
+            "total_price": "99.98",
+            "status": "confirmed",
+            "booked_at": "2026-12-12T08:00:00.000Z",
+            "cancelled_at": null
+          }
+        ],
+        "pagination": {
+          "hasMore": true,
+          "nextCursor": "<base64url-cursor>"
+        }
+      }
+      ```
+      Returns `data: []` with `pagination: { hasMore: false, nextCursor: null }` when the user has no bookings. When on the final page, `hasMore` is `false` and `nextCursor` is `null`.
+    - `400 Bad Request`: Invalid `limit` (`0`, negative, decimal, non-numeric, or empty) or invalid/malformed `cursor`
+    - `401 Unauthorized`: Missing, expired, or invalid authentication cookie
+    - `500 Internal Server Error`: Unexpected server error
+
 - **POST** `/api/events/:id/book` *(Authenticated users & admins)*
   - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`)
   - **Path Parameters:**
@@ -408,6 +447,7 @@ npx mocha tests/integration/events/updateEvent.test.js
 npx mocha tests/integration/events/deleteEvent.test.js
 npx mocha tests/integration/booking/createBooking.test.js
 npx mocha tests/integration/booking/eventSeatAddition.test.js
+npx mocha tests/integration/booking/getMyBookings.test.js
 ```
 
 Or using the test runner script:
