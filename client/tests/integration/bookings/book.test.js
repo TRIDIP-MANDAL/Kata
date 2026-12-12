@@ -188,7 +188,8 @@ describe('EventsDashboard booking flow', () => {
       await user.click(within(dialog).getByRole('button', { name: /confirm|book/i }));
 
       expect(await screen.findByText(serverMessage)).toBeInTheDocument();
-      expect(screen.getByText(/5 seats available/i)).toBeInTheDocument();
+      const card = screen.getByRole('article');
+      expect(within(card).getByText(/5 seats available/i)).toBeInTheDocument();
     },
   );
 });
