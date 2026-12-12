@@ -58,12 +58,15 @@ async function login(credentials, headers = {}) {
 }
 
 function expectResponseShape(body, success) {
-  expect(body).to.have.all.keys("success", "message");
-  expect(body.success).to.equal(success);
-  expect(body.message).to.be.a("string");
-  if (!success) {
+  if (success) {
+    expect(body).to.have.all.keys("success", "message", "user");
+    expect(body.user).to.have.all.keys("id", "name", "email", "role");
+  } else {
+    expect(body).to.have.all.keys("success", "message");
     expect(body.message).not.to.be.empty;
   }
+  expect(body.success).to.equal(success);
+  expect(body.message).to.be.a("string");
 }
 
 function expectAuthCookie(response) {
