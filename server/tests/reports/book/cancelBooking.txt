@@ -1,0 +1,15 @@
+
+
+  POST /api/bookings/:id/cancel
+    [32m✔[39m Case 1: returns 401 when no token, an expired token, or a wrong-secret token is provided and leaves booking and seats unchanged (912ms)
+    [32m✔[39m Case 2: rejects a different user (including an admin) trying to cancel someone else's booking and leaves booking and seats unchanged (526ms)
+    [32m✔[39m Case 3: allows the owner to cancel a confirmed booking for a future event, sets cancelled_at, and restores seats_available (370ms)
+    [32m✔[39m Case 4: allows an admin to cancel their own booking and restores seats_available (184ms)
+    [32m✔[39m Case 5: rejects cancelling an already cancelled booking with 400 or 409 and never returns seats twice (358ms)
+    [32m✔[39m Case 6: rejects cancelling a booking for an event that has already started or ended with 400 or 409 (378ms)
+    [32m✔[39m Case 7: returns 404 for a non-existent booking ID and 400 for invalid booking IDs (abc, -1) (174ms)
+    [32m✔[39m Case 8: allows exactly one success when two simultaneous cancel requests target the same booking and restores seats only once (404ms)
+
+
+  8 passing (3s)
+

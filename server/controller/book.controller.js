@@ -1,5 +1,9 @@
 import { AppError } from '../exception/CustomError.js';
-import { createBookingFlow, getMyBookingsFlow } from '../service/book.service.js';
+import {
+  cancelBookingFlow,
+  createBookingFlow,
+  getMyBookingsFlow,
+} from '../service/book.service.js';
 
 const handleError = (
   res,
@@ -46,4 +50,17 @@ const getMyBookings = async (req, res) => {
   }
 };
 
-export { createBooking, getMyBookings };
+const cancelBooking = async (req, res) => {
+  try {
+    const booking = await cancelBookingFlow(req.params.id, req.user.id);
+    return res.status(200).json({
+      success: true,
+      message: 'Booking cancelled successfully.',
+      data: booking,
+    });
+  } catch (error) {
+    return handleError(res, error, 'Unable to cancel booking. Please try again later.');
+  }
+};
+
+export { cancelBooking, createBooking, getMyBookings };

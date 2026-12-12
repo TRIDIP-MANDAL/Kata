@@ -1,5 +1,11 @@
-import { ConflictError, NotFoundError, ValidationError } from '../exception/CustomError.js';
 import {
+  ConflictError,
+  ForbiddenError,
+  NotFoundError,
+  ValidationError,
+} from '../exception/CustomError.js';
+import {
+  cancelBookingWithSeatIncrement,
   createBookingWithSeatDecrement,
   findBookingsByUser,
 } from '../repository/book.repository.js';
@@ -11,15 +17,19 @@ const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
 const BASE64URL_REGEX = /^[A-Za-z0-9_-]+$/;
 
-const parseEventId = (rawId) => {
+const parsePositiveBigIntId = (rawId, label) => {
   if (typeof rawId !== 'string' || !POSITIVE_INT_ID_REGEX.test(rawId)) {
-    throw new ValidationError('Event ID must be a positive integer.');
+    throw new ValidationError(`${label} must be a positive integer.`);
   }
   if (BigInt(rawId) > MAX_BIGINT) {
-    throw new ValidationError('Event ID must be a valid positive integer.');
+    throw new ValidationError(`${label} must be a valid positive integer.`);
   }
   return rawId;
 };
+
+const parseEventId = (rawId) => parsePositiveBigIntId(rawId, 'Event ID');
+
+const parseBookingId = (rawId) => parsePositiveBigIntId(rawId, 'Booking ID');
 
 const parseTicketsPayload = (payload) => {
   if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
@@ -164,4 +174,35 @@ const getMyBookingsFlow = async (query = {}, userId) => {
   };
 };
 
-export { createBookingFlow, getMyBookingsFlow };
+const cancelBookingFlow = async (rawBookingId, userId) => {
+  const bookingId = parseBookingId(rawBookingId);
+
+  const result = await cancelBookingWithSeatIncrement({
+    bookingId,
+    userId,
+  });
+
+  if (!result.cancelled) {
+    if (result.reason === 'not_found') {
+      throw new NotFoundError('Booking not found.');
+    }
+    if (result.reason === 'forbidden') {
+      throw new ForbiddenError('You are not allowed to cancel this booking.');
+    }
+    if (result.reason === 'already_cancelled') {
+      throw new ConflictError('This booking has already been cancelled.');
+    }
+    if (result.reason === 'event_not_found') {
+      throw new NotFoundError('Associated event not found.');
+    }
+    if (result.reason === 'event_started') {
+      throw new ConflictError(
+        'Cannot cancel a booking for an event that has already started or ended.',
+      );
+    }
+  }
+
+  return result.booking;
+};
+
+export { cancelBookingFlow, createBookingFlow, getMyBookingsFlow };
