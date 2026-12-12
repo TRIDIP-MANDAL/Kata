@@ -1,0 +1,19 @@
+
+
+  POST /api/events/:id/book
+    [32m✔[39m Case 1: returns 401 when no token, an expired token, or a wrong-secret token is provided and leaves seats unchanged (1163ms)
+    [32m✔[39m Case 2: allows a logged-in user to book 2 tickets, drops seats_available by 2, and persists the booking record (505ms)
+    [32m✔[39m Case 3: allows an admin to book tickets with the same behavior as a normal user (292ms)
+    [32m✔[39m Case 4: returns 400 when ticket count is 0, negative, or not a whole number and leaves seats unchanged (475ms)
+    [32m✔[39m Case 5: returns 400 when ticket count is a string, null, array, missing, or body is empty (556ms)
+    [32m✔[39m Case 6: returns 400 or 409 when requested tickets exceed seats available and leaves seats unchanged (437ms)
+    [32m✔[39m Case 7: returns 201 when requested tickets exactly equal seats available and sets seats_available to 0 (566ms)
+    [32m✔[39m Case 8: returns 400 or 409 when booking a sold-out event and keeps seats_available at 0 (524ms)
+    [32m✔[39m Case 9: returns 400 or 409 when booking an event that has already started or ended (558ms)
+    [32m✔[39m Case 10: returns 404 for a non-existent event ID and 400 for invalid IDs (abc, -1) (295ms)
+    [32m✔[39m Case 11: preserves original price on existing bookings when event price changes and rolls back seat decrement if booking insert fails (967ms)
+    [32m✔[39m Case 12: ignores extra fields in the body (userId, totalPrice, status, seats_available) (719ms)
+
+
+  12 passing (7s)
+

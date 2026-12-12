@@ -1,0 +1,94 @@
+import dbConnection from '../model/dbInstance.js';
+
+const createBookingWithSeatDecrement = async ({ eventId, userId, numTickets }) => {
+  const client = await dbConnection.connect();
+  try {
+    await client.query('BEGIN');
+
+    const eventResult = await client.query(
+      `SELECT id::text AS id,
+              ticket_price::text AS ticket_price,
+              seats_available,
+              (starts_at <= CURRENT_TIMESTAMP) AS has_started
+       FROM events
+       WHERE id = $1
+       FOR UPDATE`,
+      [eventId],
+    );
+
+    if (eventResult.rows.length === 0) {
+      await client.query('ROLLBACK');
+      return { created: false, reason: 'not_found' };
+    }
+
+    const event = eventResult.rows[0];
+
+    if (event.has_started) {
+      await client.query('ROLLBACK');
+      return { created: false, reason: 'event_started' };
+    }
+
+    if (event.seats_available === 0) {
+      await client.query('ROLLBACK');
+      return { created: false, reason: 'sold_out' };
+    }
+
+    if (event.seats_available < numTickets) {
+      await client.query('ROLLBACK');
+      return {
+        created: false,
+        reason: 'insufficient_seats',
+        seatsAvailable: event.seats_available,
+      };
+    }
+
+    await client.query(
+      `UPDATE events
+       SET seats_available = seats_available - $1,
+           updated_at = CURRENT_TIMESTAMP
+       WHERE id = $2`,
+      [numTickets, eventId],
+    );
+
+    const bookingResult = await client.query(
+      `INSERT INTO bookings (
+         id,
+         user_id,
+         event_id,
+         num_tickets,
+         price_per_ticket,
+         total_price,
+         status
+       )
+       VALUES (
+         (SELECT COALESCE(MAX(id), 0) + 1 FROM bookings),
+         $1,
+         $2,
+         $3::integer,
+         $4::numeric(10, 2),
+         ($3::integer * $4::numeric(10, 2)),
+         'confirmed'
+       )
+       RETURNING id::text AS id,
+                 user_id::text AS user_id,
+                 event_id::text AS event_id,
+                 num_tickets,
+                 price_per_ticket::text AS price_per_ticket,
+                 total_price::text AS total_price,
+                 status::text AS status,
+                 booked_at,
+                 cancelled_at`,
+      [userId, eventId, numTickets, event.ticket_price],
+    );
+
+    await client.query('COMMIT');
+    return { created: true, booking: bookingResult.rows[0] };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
+export { createBookingWithSeatDecrement };
