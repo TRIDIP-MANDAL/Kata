@@ -26,21 +26,26 @@ Kata/
 ├── client/                         # React + Vite frontend
 │   ├── src/
 │   │   ├── api/
-│   │   │   └── auth.api.js         # Auth API helpers (registerUser, loginUser, logoutUser)
+│   │   │   ├── auth.api.js         # Auth API helpers (registerUser, loginUser, logoutUser)
+│   │   │   └── events.api.js       # Events API helpers (getUpcomingEvents, searchEvents)
 │   │   ├── components/             # Shared UI components
-│   │   │   ├── cards/              # Card components
-│   │   │   └── ui/                 # Base UI primitives
+│   │   │   ├── cards/
+│   │   │   │   └── EventCard.jsx   # Reusable event card (details, sold-out/started state, Book button)
+│   │   │   └── ui/
+│   │   │       └── Button.jsx      # Reusable button with primary/secondary variants
 │   │   ├── context/
 │   │   │   └── AuthContext.jsx     # Cookie-based auth context (persists user in localStorage)
 │   │   ├── features/
-│   │   │   └── auth/               # LoginForm, LoginPage, RegisterForm, RegisterPage
+│   │   │   ├── auth/               # LoginForm, LoginPage, RegisterForm, RegisterPage
+│   │   │   └── events/             # EventsDashboard, EventFilters (upcoming events list, search & filters)
 │   │   ├── routes/                 # Client route definitions
-│   │   ├── App.jsx                 # Auth toggle (login/signup) & logged-in view
+│   │   ├── App.jsx                 # Auth toggle (login/signup) & authenticated events dashboard
 │   │   ├── main.jsx
 │   │   └── index.css
 │   ├── tests/
 │   │   ├── integration/
-│   │   │   └── auth/               # Auth integration tests (login, register, authContext)
+│   │   │   ├── auth/               # Auth integration tests (login, register, authContext)
+│   │   │   └── events/             # Events integration tests (dashbrdUpcmngEvens, searchFilterEvents)
 │   │   └── reports/                # Saved frontend test run outputs
 │   ├── test_runner.sh              # Vitest runner script
 │   ├── eslint.config.js
@@ -533,13 +538,16 @@ cd client
 npx vitest run tests/integration/auth/login.test.js
 npx vitest run tests/integration/auth/register.test.js
 npx vitest run tests/integration/auth/authContext.test.js
+npx vitest run tests/integration/events/dashbrdUpcmngEvens.test.js
+npx vitest run tests/integration/events/searchFilterEvents.test.js
 ```
 
-Or run all auth tests together:
+Or run a feature folder together:
 
 ```bash
 cd client
 npx vitest run tests/integration/auth/
+npx vitest run tests/integration/events/
 ```
 
 Or using the test runner script:
