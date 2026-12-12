@@ -1,12 +1,7 @@
-import { useState } from 'react'
+import LoginPage from './features/auth/LoginPage.jsx';
 
 function App() {
-
-  return (
-    <>
-      <h1 className='bg-red-600'>fdgq</h1>
-    </>
-  )
+  return <LoginPage />;
 }
 
-export default App
+export default App;
