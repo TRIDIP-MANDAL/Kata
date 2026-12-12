@@ -58,7 +58,7 @@ Kata/
 │   │   └── event.service.js        # Event validation, creation, listing, search, update, delete & seat addition logic
 │   ├── tests/
 │   │   ├── integration/
-│   │   │   ├── booking/            # Booking & seat addition integration tests (createBooking, eventSeatAddition, getMyBookings)
+│   │   │   ├── booking/            # Booking & seat addition integration tests (createBooking, eventSeatAddition, getMyBookings, cancelBooking)
 │   │   │   ├── events/             # Event integration tests (eventCreation, getAllEvents, eventsSearchFilter, updateEvent, deleteEvent)
 │   │   │   └── user/               # User integration tests (register, login)
 │   │   ├── reports/                # Saved test run outputs
@@ -428,6 +428,41 @@ Other client scripts:
     - `409 Conflict`: Event has already started/ended, event is sold out, or requested `tickets` exceed `seats_available`
     - `500 Internal Server Error`: Unexpected server error (transaction rolled back, seats unchanged)
 
+- **POST** `/api/bookings/:id/cancel` *(Booking owner only — authenticated users & admins)*
+  - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`)
+  - **Path Parameters:**
+    - `id` (required, positive integer booking ID)
+  - **Behavior:**
+    - Only the user who created the booking may cancel it (even admins cannot cancel another user's booking).
+    - Executes inside a single PostgreSQL transaction: locks the booking row (`SELECT ... FOR UPDATE`), checks existence, ownership, and status (`confirmed`), then locks the associated event row (`SELECT ... FOR UPDATE`) and verifies it has not started (`starts_at > CURRENT_TIMESTAMP`).
+    - Sets `bookings.status` to `"cancelled"`, sets `bookings.cancelled_at` to `CURRENT_TIMESTAMP`, increments `events.seats_available` by `num_tickets`, and updates `events.updated_at` atomically.
+    - Serializes concurrent cancel requests for the same booking so only one succeeds and seats are never returned twice.
+  - **Responses:**
+    - `200 OK`:
+      ```json
+      {
+        "success": true,
+        "message": "Booking cancelled successfully.",
+        "data": {
+          "id": "1",
+          "user_id": "2",
+          "event_id": "1",
+          "num_tickets": 2,
+          "price_per_ticket": "49.99",
+          "total_price": "99.98",
+          "status": "cancelled",
+          "booked_at": "2026-12-12T08:00:00.000Z",
+          "cancelled_at": "2026-12-12T10:15:00.000Z"
+        }
+      }
+      ```
+    - `400 Bad Request`: Invalid/non-numeric/non-positive `id`
+    - `401 Unauthorized`: Missing, expired, or invalid authentication cookie
+    - `403 Forbidden`: Authenticated user does not own the booking
+    - `404 Not Found`: Booking ID (or associated event) does not exist
+    - `409 Conflict`: Booking is already cancelled or the event has already started/ended
+    - `500 Internal Server Error`: Unexpected server error (transaction rolled back, booking and seats unchanged)
+
 ## Testing
 
 Integration tests use Mocha and Chai against a running server and PostgreSQL database.
@@ -448,6 +483,7 @@ npx mocha tests/integration/events/deleteEvent.test.js
 npx mocha tests/integration/booking/createBooking.test.js
 npx mocha tests/integration/booking/eventSeatAddition.test.js
 npx mocha tests/integration/booking/getMyBookings.test.js
+npx mocha tests/integration/booking/cancelBooking.test.js
 ```
 
 Or using the test runner script:
