@@ -16,6 +16,7 @@ A full-stack web application built with an Express + PostgreSQL backend and a Re
 - **Framework:** React 19
 - **Build Tool:** Vite 8
 - **Styling:** Tailwind CSS 4 (`@tailwindcss/vite`)
+- **Testing:** Vitest, React Testing Library, `@testing-library/user-event`, `@testing-library/jest-dom`, `jsdom`
 - **Linting:** ESLint 10
 
 ## Project Structure
@@ -24,9 +25,25 @@ A full-stack web application built with an Express + PostgreSQL backend and a Re
 Kata/
 ├── client/                         # React + Vite frontend
 │   ├── src/
-│   │   ├── App.jsx
+│   │   ├── api/
+│   │   │   └── auth.api.js         # Auth API helpers (registerUser, loginUser, logoutUser)
+│   │   ├── components/             # Shared UI components
+│   │   │   ├── cards/              # Card components
+│   │   │   └── ui/                 # Base UI primitives
+│   │   ├── context/
+│   │   │   └── AuthContext.jsx     # Cookie-based auth context (persists user in localStorage)
+│   │   ├── features/
+│   │   │   └── auth/               # LoginForm, LoginPage, RegisterForm, RegisterPage
+│   │   ├── routes/                 # Client route definitions
+│   │   ├── App.jsx                 # Auth toggle (login/signup) & logged-in view
 │   │   ├── main.jsx
 │   │   └── index.css
+│   ├── tests/
+│   │   ├── integration/
+│   │   │   └── auth/               # Auth integration tests (login, register, authContext)
+│   │   └── reports/                # Saved frontend test run outputs
+│   ├── test_runner.sh              # Vitest runner script
+│   ├── eslint.config.js
 │   ├── index.html
 │   ├── vite.config.js
 │   └── package.json
@@ -183,7 +200,19 @@ Other client scripts:
     }
     ```
   - **Responses:**
-    - `200 OK`: Sets signed `httpOnly` cookie (`COOKIE_KEY`) and returns `{ "success": true, "message": "User logged in successfully." }`
+    - `200 OK`: Sets signed `httpOnly` cookie (`COOKIE_KEY`) and returns:
+      ```json
+      {
+        "success": true,
+        "message": "User logged in successfully.",
+        "user": {
+          "id": "1",
+          "name": "Jane Doe",
+          "email": "jane@example.com",
+          "role": "user"
+        }
+      }
+      ```
     - `400 Bad Request`: Validation error or active session already exists
     - `401 Unauthorized`: Invalid password
     - `404 Not Found`: User not found
@@ -465,6 +494,8 @@ Other client scripts:
 
 ## Testing
 
+### Server Integration Tests
+
 Integration tests use Mocha and Chai against a running server and PostgreSQL database.
 
 1. Ensure PostgreSQL is running and migrations have been applied.
@@ -491,4 +522,29 @@ Or using the test runner script:
 ```bash
 cd server
 sh ./tests/test_runner.sh
+```
+
+### Client Integration Tests
+
+Frontend tests use Vitest and React Testing Library with `jsdom` (API calls are mocked).
+
+```bash
+cd client
+npx vitest run tests/integration/auth/login.test.js
+npx vitest run tests/integration/auth/register.test.js
+npx vitest run tests/integration/auth/authContext.test.js
+```
+
+Or run all auth tests together:
+
+```bash
+cd client
+npx vitest run tests/integration/auth/
+```
+
+Or using the test runner script:
+
+```bash
+cd client
+sh ./test_runner.sh
 ```
