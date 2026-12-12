@@ -91,4 +91,49 @@ const createBookingWithSeatDecrement = async ({ eventId, userId, numTickets }) =
   }
 };
 
-export { createBookingWithSeatDecrement };
+const findBookingsByUser = async ({ userId, limit, cursor = null }) => {
+  const fetchLimit = limit + 1;
+
+  if (cursor) {
+    const result = await dbConnection.query(
+      `SELECT id::text AS id,
+              user_id::text AS user_id,
+              event_id::text AS event_id,
+              num_tickets,
+              price_per_ticket::text AS price_per_ticket,
+              total_price::text AS total_price,
+              status::text AS status,
+              booked_at,
+              booked_at::text AS booked_at_cursor,
+              cancelled_at
+       FROM bookings
+       WHERE bookings.user_id = $1
+         AND (bookings.booked_at, bookings.id) < ($2::timestamp, $3::bigint)
+       ORDER BY bookings.booked_at DESC, bookings.id DESC
+       LIMIT $4`,
+      [userId, cursor.bookedAt, cursor.id, fetchLimit],
+    );
+    return result.rows;
+  }
+
+  const result = await dbConnection.query(
+    `SELECT id::text AS id,
+            user_id::text AS user_id,
+            event_id::text AS event_id,
+            num_tickets,
+            price_per_ticket::text AS price_per_ticket,
+            total_price::text AS total_price,
+            status::text AS status,
+            booked_at,
+            booked_at::text AS booked_at_cursor,
+            cancelled_at
+     FROM bookings
+     WHERE bookings.user_id = $1
+     ORDER BY bookings.booked_at DESC, bookings.id DESC
+     LIMIT $2`,
+    [userId, fetchLimit],
+  );
+  return result.rows;
+};
+
+export { createBookingWithSeatDecrement, findBookingsByUser };

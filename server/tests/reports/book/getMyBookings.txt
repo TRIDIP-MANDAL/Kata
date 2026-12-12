@@ -1,0 +1,189 @@
+
+
+  GET /api/bookings/me
+    [32m✔[39m Case 1: returns 401 when no token, an expired token, or a wrong-secret token is provided (91ms)
+    [32m✔[39m Case 2: returns only the logged-in user's own bookings (774ms)
+    [32m✔[39m Case 3: returns the first page with default limit 20, newest first, correct fields, hasMore, and nextCursor (366ms)
+body  {
+  success: true,
+  message: 'Bookings fetched successfully.',
+  data: [
+    {
+      id: '12',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    },
+    {
+      id: '11',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    },
+    {
+      id: '10',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    },
+    {
+      id: '9',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    },
+    {
+      id: '8',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    }
+  ],
+  pagination: {
+    hasMore: true,
+    nextCursor: 'eyJib29rZWRBdCI6IjIwMjYtMDItMDEgMTI6MDA6MDAiLCJpZCI6IjgifQ'
+  }
+}
+collectedIds  [ '12', '11', '10', '9', '8' ]
+body.pagination.hasMore  true
+body  {
+  success: true,
+  message: 'Bookings fetched successfully.',
+  data: [
+    {
+      id: '7',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    },
+    {
+      id: '6',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    },
+    {
+      id: '5',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    },
+    {
+      id: '4',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    },
+    {
+      id: '3',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    }
+  ],
+  pagination: {
+    hasMore: true,
+    nextCursor: 'eyJib29rZWRBdCI6IjIwMjYtMDItMDEgMTI6MDA6MDAiLCJpZCI6IjMifQ'
+  }
+}
+collectedIds  [
+  '12', '11', '10',
+  '9',  '8',  '7',
+  '6',  '5',  '4',
+  '3'
+]
+body.pagination.hasMore  true
+body  {
+  success: true,
+  message: 'Bookings fetched successfully.',
+  data: [
+    {
+      id: '2',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    },
+    {
+      id: '1',
+      user_id: '10',
+      event_id: '1',
+      num_tickets: 1,
+      price_per_ticket: '50.00',
+      total_price: '50.00',
+      status: 'confirmed',
+      booked_at: '2026-02-01T06:30:00.000Z',
+      cancelled_at: null
+    }
+  ],
+  pagination: { hasMore: false, nextCursor: null }
+}
+collectedIds  [
+  '12', '11', '10', '9',
+  '8',  '7',  '6',  '5',
+  '4',  '3',  '2',  '1'
+]
+body.pagination.hasMore  false
+    [32m✔[39m Case 4: follows the cursor to the end with no duplicates or gaps, including equal timestamps (350ms)
+    [32m✔[39m Case 5: keeps cursor pagination stable with no duplicates or gaps when a new booking arrives mid-scroll (355ms)
+    [32m✔[39m Case 6: returns an empty list with hasMore false and nextCursor null when the user has no bookings (167ms)
+    [32m✔[39m Case 7: returns 400 for invalid limit or invalid cursor parameters (182ms)
+    [32m✔[39m Case 8: clamps extreme limit values to the maximum cap of 100 (353ms)
+
+
+  8 passing (3s)
+

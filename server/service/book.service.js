@@ -1,9 +1,15 @@
 import { ConflictError, NotFoundError, ValidationError } from '../exception/CustomError.js';
-import { createBookingWithSeatDecrement } from '../repository/book.repository.js';
+import {
+  createBookingWithSeatDecrement,
+  findBookingsByUser,
+} from '../repository/book.repository.js';
 
 const POSITIVE_INT_ID_REGEX = /^[1-9]\d*$/;
 const MAX_BIGINT = 9223372036854775807n;
 const MAX_INT_32 = 2147483647;
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 100;
+const BASE64URL_REGEX = /^[A-Za-z0-9_-]+$/;
 
 const parseEventId = (rawId) => {
   if (typeof rawId !== 'string' || !POSITIVE_INT_ID_REGEX.test(rawId)) {
@@ -67,4 +73,95 @@ const createBookingFlow = async (rawEventId, payload, userId) => {
   return result.booking;
 };
 
-export { createBookingFlow };
+const parseLimit = (rawLimit) => {
+  if (rawLimit === undefined) {
+    return DEFAULT_LIMIT;
+  }
+
+  if (typeof rawLimit !== 'string' || !POSITIVE_INT_ID_REGEX.test(rawLimit)) {
+    throw new ValidationError('limit must be a positive integer.');
+  }
+
+  const parsedBigInt = BigInt(rawLimit);
+  if (parsedBigInt > BigInt(MAX_LIMIT)) {
+    return MAX_LIMIT;
+  }
+
+  return Number(parsedBigInt);
+};
+
+const encodeCursor = (row) => {
+  const payload = JSON.stringify({
+    bookedAt: row.booked_at_cursor,
+    id: row.id,
+  });
+  return Buffer.from(payload, 'utf8').toString('base64url');
+};
+
+const decodeCursor = (rawCursor) => {
+  if (rawCursor === undefined) {
+    return null;
+  }
+
+  if (
+    typeof rawCursor !== 'string' ||
+    rawCursor.length === 0 ||
+    !BASE64URL_REGEX.test(rawCursor)
+  ) {
+    throw new ValidationError('Invalid pagination cursor.');
+  }
+
+  let parsed;
+  try {
+    const decoded = Buffer.from(rawCursor, 'base64url').toString('utf8');
+    parsed = JSON.parse(decoded);
+  } catch {
+    throw new ValidationError('Invalid pagination cursor.');
+  }
+
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new ValidationError('Invalid pagination cursor.');
+  }
+
+  const { bookedAt, id } = parsed;
+
+  if (
+    typeof bookedAt !== 'string' ||
+    bookedAt.trim() === '' ||
+    Number.isNaN(Date.parse(bookedAt))
+  ) {
+    throw new ValidationError('Invalid pagination cursor.');
+  }
+
+  if (
+    typeof id !== 'string' ||
+    !POSITIVE_INT_ID_REGEX.test(id) ||
+    BigInt(id) > MAX_BIGINT
+  ) {
+    throw new ValidationError('Invalid pagination cursor.');
+  }
+
+  return { bookedAt, id };
+};
+
+const formatBooking = ({ booked_at_cursor: _cursor, ...booking }) => booking;
+
+const getMyBookingsFlow = async (query = {}, userId) => {
+  const limit = parseLimit(query.limit);
+  const cursor = decodeCursor(query.cursor);
+
+  const rows = await findBookingsByUser({ userId, limit, cursor });
+  const hasMore = rows.length > limit;
+  const pageRows = hasMore ? rows.slice(0, limit) : rows;
+  const nextCursor = hasMore ? encodeCursor(pageRows[pageRows.length - 1]) : null;
+
+  return {
+    bookings: pageRows.map(formatBooking),
+    pagination: {
+      hasMore,
+      nextCursor,
+    },
+  };
+};
+
+export { createBookingFlow, getMyBookingsFlow };

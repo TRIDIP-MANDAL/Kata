@@ -1,5 +1,5 @@
 import { AppError } from '../exception/CustomError.js';
-import { createBookingFlow } from '../service/book.service.js';
+import { createBookingFlow, getMyBookingsFlow } from '../service/book.service.js';
 
 const handleError = (
   res,
@@ -32,4 +32,18 @@ const createBooking = async (req, res) => {
   }
 };
 
-export { createBooking };
+const getMyBookings = async (req, res) => {
+  try {
+    const { bookings, pagination } = await getMyBookingsFlow(req.query, req.user.id);
+    return res.status(200).json({
+      success: true,
+      message: 'Bookings fetched successfully.',
+      data: bookings,
+      pagination,
+    });
+  } catch (error) {
+    return handleError(res, error, 'Unable to fetch bookings. Please try again later.');
+  }
+};
+
+export { createBooking, getMyBookings };
