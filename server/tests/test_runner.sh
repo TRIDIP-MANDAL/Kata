@@ -15,4 +15,6 @@
 # cmd => sh ./tests/test_runner.sh > ./tests/tmp/booking/createBooking.txt
 # npx mocha tests/integration/booking/createBooking.test.js
 # cmd => sh ./tests/test_runner.sh > ./tests/tmp/booking/eventSeatAddition.txt
-npx mocha tests/integration/booking/eventSeatAddition.test.js
+# npx mocha tests/integration/booking/eventSeatAddition.test.js
+# cmd => sh ./tests/test_runner.sh > ./tests/tmp/booking/getMyBookings.txt
+npx mocha tests/integration/booking/getMyBookings.test.js
