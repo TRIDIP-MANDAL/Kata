@@ -33,6 +33,7 @@ Kata/
 ├── server/                         # Express + PostgreSQL backend
 │   ├── controller/
 │   │   ├── auth.controller.js      # HTTP handlers for auth endpoints
+│   │   ├── book.controller.js      # HTTP handlers for booking endpoints
 │   │   └── event.controller.js     # HTTP handlers for event endpoints
 │   ├── exception/
 │   │   └── CustomError.js          # AppError, ValidationError, ConflictError, etc.
@@ -41,19 +42,23 @@ Kata/
 │   ├── model/
 │   │   ├── dbInstance.js           # PostgreSQL connection pool
 │   │   └── migrations/
-│   │       ├── schema/             # Schema migrations (users, events, enums)
+│   │       ├── schema/             # Schema migrations (users, events, bookings, enums)
 │   │       └── index/              # Index migrations
 │   ├── repository/
 │   │   ├── auth.repository.js      # Database queries for users
+│   │   ├── book.repository.js      # Transactional database queries for bookings
 │   │   └── event.repository.js     # Database queries for events
 │   ├── routes/
 │   │   ├── auth.route.js           # /api/auth router
+│   │   ├── book.route.js           # /api/events/:id/book router
 │   │   └── event.route.js          # /api/events router
 │   ├── service/
 │   │   ├── auth.service.js         # Registration/login validation & business logic
+│   │   ├── book.service.js         # Booking validation & business logic
 │   │   └── event.service.js        # Event validation, creation, listing, search, update & delete logic
 │   ├── tests/
 │   │   ├── integration/
+│   │   │   ├── booking/            # Booking integration tests (createBooking)
 │   │   │   ├── events/             # Event integration tests (eventCreation, getAllEvents, eventsSearchFilter, updateEvent, deleteEvent)
 │   │   │   └── user/               # User integration tests (register, login)
 │   │   ├── reports/                # Saved test run outputs
@@ -319,6 +324,49 @@ Other client scripts:
     - `409 Conflict`: `{ "success": false, "message": "Cannot delete event with confirmed bookings." }`
     - `500 Internal Server Error`: Unexpected server error
 
+### Bookings (`/api/events/:id/book`)
+- **POST** `/api/events/:id/book` *(Authenticated users & admins)*
+  - **Middleware:** `authenticate` (verifies JWT cookie, sets `req.user`)
+  - **Path Parameters:**
+    - `id` (required, positive integer event ID)
+  - **Request Body:**
+    ```json
+    {
+      "tickets": 2
+    }
+    ```
+    - `tickets` (required, whole number `>= 1` and `<= 2147483647`)
+    - Extra fields (such as `userId`, `totalPrice`, `status`, `seats_available`) are ignored.
+  - **Behavior:**
+    - Executes inside a single PostgreSQL transaction with `SELECT ... FOR UPDATE` on the target event row so seat decrement and booking insert succeed or roll back atomically.
+    - Rejects events that have already started or ended (`starts_at <= CURRENT_TIMESTAMP`), sold-out events (`seats_available = 0`), and requests exceeding `seats_available`.
+    - Stores the authenticated user ID from the token, snapshots `price_per_ticket` from the event's current `ticket_price`, computes `total_price = num_tickets * price_per_ticket`, sets `booked_at` to `CURRENT_TIMESTAMP`, and defaults `status` to `"confirmed"` (`cancelled_at` is `null`).
+    - Decrements `events.seats_available` by `tickets` and updates `events.updated_at`.
+  - **Responses:**
+    - `201 Created`:
+      ```json
+      {
+        "success": true,
+        "message": "Tickets booked successfully.",
+        "data": {
+          "id": "1",
+          "user_id": "2",
+          "event_id": "1",
+          "num_tickets": 2,
+          "price_per_ticket": "49.99",
+          "total_price": "99.98",
+          "status": "confirmed",
+          "booked_at": "2026-12-12T08:00:00.000Z",
+          "cancelled_at": null
+        }
+      }
+      ```
+    - `400 Bad Request`: Invalid/non-numeric/non-positive `id`, missing body, or invalid `tickets` (`0`, negative, decimal, string, `null`, array, or missing)
+    - `401 Unauthorized`: Missing, expired, or invalid authentication cookie
+    - `404 Not Found`: Event ID does not exist
+    - `409 Conflict`: Event has already started/ended, event is sold out, or requested `tickets` exceed `seats_available`
+    - `500 Internal Server Error`: Unexpected server error (transaction rolled back, seats unchanged)
+
 ## Testing
 
 Integration tests use Mocha and Chai against a running server and PostgreSQL database.
@@ -336,6 +384,7 @@ npx mocha tests/integration/events/getAllEvents.test.js
 npx mocha tests/integration/events/eventsSearchFilter.test.js
 npx mocha tests/integration/events/updateEvent.test.js
 npx mocha tests/integration/events/deleteEvent.test.js
+npx mocha tests/integration/booking/createBooking.test.js
 ```
 
 Or using the test runner script:
