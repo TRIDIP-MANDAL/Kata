@@ -1,5 +1,6 @@
 import { AppError } from '../exception/CustomError.js';
 import {
+  addSeatsFlow,
   createEventFlow,
   deleteEventFlow,
   getAllEventsFlow,
@@ -89,4 +90,17 @@ const deleteEvent = async (req, res) => {
   }
 };
 
-export { createEvent, deleteEvent, getAllEvents, searchEvents, updateEvent };
+const addSeats = async (req, res) => {
+  try {
+    const event = await addSeatsFlow(req.params.id, req.body);
+    return res.status(200).json({
+      success: true,
+      message: 'Seats added successfully.',
+      data: event,
+    });
+  } catch (error) {
+    return handleError(res, error, 'Unable to add seats. Please try again later.');
+  }
+};
+
+export { addSeats, createEvent, deleteEvent, getAllEvents, searchEvents, updateEvent };

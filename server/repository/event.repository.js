@@ -228,7 +228,23 @@ const deleteEventById = async (id) => {
   }
 };
 
+const addSeatsToEvent = async (id, seats) => {
+  return dbConnection.query(
+    `UPDATE events
+     SET total_seats = total_seats + $1::integer,
+         seats_available = seats_available + $1::integer,
+         updated_at = CURRENT_TIMESTAMP
+     WHERE id = $2
+     RETURNING id::text AS id, event_code, name, description, category::text AS category,
+               venue, starts_at, ends_at, ticket_price::text AS ticket_price,
+               total_seats, seats_available, created_by::text AS created_by,
+               created_at, updated_at`,
+    [seats, id],
+  );
+};
+
 export {
+  addSeatsToEvent,
   createEvent,
   deleteEventById,
   findEventByCode,

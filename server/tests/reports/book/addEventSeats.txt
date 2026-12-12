@@ -1,0 +1,13 @@
+
+
+  POST /api/events/:id/add-seats
+    [32m✔[39m Case 1: returns 401 when no token, an expired token, or a wrong-secret token is provided and leaves seat counts unchanged (809ms)
+    [32m✔[39m Case 2: returns 403 when a normal user tries to add seats and leaves seat counts unchanged (353ms)
+    [32m✔[39m Case 3: allows an admin to add seats and updates both total_seats and seats_available correctly (182ms)
+    [32m✔[39m Case 4: returns 400 when seats is zero, negative, decimal, string, null, missing, or body is empty (193ms)
+    [32m✔[39m Case 5: returns 404 for a non-existent event ID and 400 for invalid ID formats (175ms)
+    [32m✔[39m Case 6: allows an admin to add seats to a sold-out event and updates both totals (173ms)
+
+
+  6 passing (2s)
+

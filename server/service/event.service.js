@@ -1,5 +1,6 @@
 import { ConflictError, NotFoundError, ValidationError } from '../exception/CustomError.js';
 import {
+  addSeatsToEvent,
   createEvent,
   deleteEventById,
   findEventByCode,
@@ -418,7 +419,38 @@ const deleteEventFlow = async (rawId) => {
   return result.event;
 };
 
+const validateAddSeatsPayload = (payload) => {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    throw new ValidationError('A seats request body is required.');
+  }
+
+  if (payload.seats === undefined || payload.seats === null) {
+    throw new ValidationError('seats is required.');
+  }
+
+  return validateInteger(payload.seats, 'seats', 1);
+};
+
+const addSeatsFlow = async (rawId, payload) => {
+  const id = parseEventId(rawId);
+  const seats = validateAddSeatsPayload(payload);
+
+  try {
+    const result = await addSeatsToEvent(id, seats);
+    if (result.rows.length === 0) {
+      throw new NotFoundError('Event not found.');
+    }
+    return result.rows[0];
+  } catch (error) {
+    if (error.code === '22003') {
+      throw new ValidationError('Total seats exceeds the maximum allowed limit.');
+    }
+    throw error;
+  }
+};
+
 export {
+  addSeatsFlow,
   createEventFlow,
   deleteEventFlow,
   getAllEventsFlow,

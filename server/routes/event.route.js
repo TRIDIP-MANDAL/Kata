@@ -1,5 +1,6 @@
 import express from 'express';
 import {
+  addSeats,
   createEvent,
   deleteEvent,
   getAllEvents,
@@ -13,6 +14,7 @@ const eventRoute = express.Router();
 eventRoute.get('/', authenticate, getAllEvents);
 eventRoute.get('/search', authenticate, searchEvents);
 eventRoute.post('/', authenticate, requireAdmin, createEvent);
+eventRoute.post('/:id/add-seats', authenticate, requireAdmin, addSeats);
 eventRoute.put('/:id', authenticate, requireAdmin, updateEvent);
 eventRoute.delete('/:id', authenticate, requireAdmin, deleteEvent);
 
