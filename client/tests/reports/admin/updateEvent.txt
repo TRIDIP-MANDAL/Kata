@@ -1,0 +1,13 @@
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mD:/Incubyte Software Craft intern/Kata/client[39m
+
+ [32m✓[39m tests/integration/admin/updateEvent.test.js [2m([22m[2m3 tests[22m[2m)[22m[33m 1315[2mms[22m[39m
+   [32m✓[39m AdminEventsPage - Update Event [2m(3)[22m
+     [33m[2m✓[22m[39m calls the update API with the event id and new values and updates the list[33m 617[2mms[22m[39m
+     [33m[2m✓[22m[39m shows the server message and leaves the list unchanged when update is rejected[33m 440[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m   Start at [22m 03:12:43
+[2m   Duration [22m 3.11s[2m (tests 46%, environment 37%, import 16%, transform 1%)[22m
+

@@ -28,6 +28,15 @@ const formatPrice = (price) => {
   return num.toFixed(2);
 };
 
+const normalizeEvent = (event) => ({
+  ...event,
+  eventCode: event.eventCode ?? event.event_code,
+  startsAt: event.startsAt ?? event.starts_at,
+  ticketPrice: event.ticketPrice ?? event.ticket_price,
+  totalSeats: event.totalSeats ?? event.total_seats,
+  seatsAvailable: event.seatsAvailable ?? event.seats_available,
+});
+
 function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, onAddSeats }) {
   const { user } = useAuth();
   const isAdmin = user?.role === 'admin';
@@ -36,6 +45,7 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [isAddOpen, setIsAddOpen] = useState(false);
+  const [editingEvent, setEditingEvent] = useState(null);
 
   const loadEvents = useCallback(async () => {
     setIsLoading(true);
@@ -73,16 +83,24 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
 
   const handleAddSuccess = (createdEvent) => {
     if (createdEvent) {
-      const normalized = {
-        ...createdEvent,
-        eventCode: createdEvent.eventCode ?? createdEvent.event_code,
-        startsAt: createdEvent.startsAt ?? createdEvent.starts_at,
-        ticketPrice: createdEvent.ticketPrice ?? createdEvent.ticket_price,
-        seatsAvailable: createdEvent.seatsAvailable ?? createdEvent.seats_available,
-      };
-      setEvents((prev) => [...prev, normalized]);
+      setEvents((prev) => [...prev, normalizeEvent(createdEvent)]);
     }
     setIsAddOpen(false);
+  };
+
+  const handleEditClick = (event) => {
+    setEditingEvent(event);
+    onEditEvent?.(event);
+  };
+
+  const handleEditSuccess = (updatedEvent) => {
+    if (updatedEvent) {
+      const normalized = normalizeEvent(updatedEvent);
+      setEvents((prev) =>
+        prev.map((ev) => (ev.id === normalized.id ? normalized : ev)),
+      );
+    }
+    setEditingEvent(null);
   };
 
   return (
@@ -130,7 +148,7 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
               </div>
 
               <div className="mt-4 flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => onEditEvent?.(event)} className="flex-1">
+                <Button variant="secondary" onClick={() => handleEditClick(event)} className="flex-1">
                   Edit
                 </Button>
                 <Button variant="secondary" onClick={() => onAddSeats?.(event)} className="flex-1">
@@ -153,6 +171,14 @@ function AdminEventsPage({ onRedirect, onAddEvent, onEditEvent, onDeleteEvent, o
         <AddEventModal
           onClose={() => setIsAddOpen(false)}
           onSuccess={handleAddSuccess}
+        />
+      )}
+
+      {editingEvent && (
+        <AddEventModal
+          event={editingEvent}
+          onClose={() => setEditingEvent(null)}
+          onSuccess={handleEditSuccess}
         />
       )}
     </section>

@@ -1,17 +1,39 @@
 import { useState } from 'react';
-import { createEvent } from '../../api/events.api.js';
+import { createEvent, updateEvent } from '../../api/events.api.js';
 import Button from '../../components/ui/Button.jsx';
 
 const CATEGORIES = ['concert', 'conference', 'sports', 'theatre', 'other'];
 
-const INITIAL_VALUES = {
-  eventCode: '',
-  name: '',
-  venue: '',
-  category: '',
-  startsAt: '',
-  ticketPrice: '',
-  totalSeats: '',
+const toDateTimeLocal = (isoDate) => {
+  if (!isoDate) return '';
+  const date = new Date(isoDate);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+};
+
+const getInitialValues = (event) => {
+  if (!event) {
+    return {
+      eventCode: '',
+      name: '',
+      venue: '',
+      category: '',
+      startsAt: '',
+      ticketPrice: '',
+      totalSeats: '',
+    };
+  }
+
+  return {
+    eventCode: String(event.eventCode ?? event.event_code ?? ''),
+    name: String(event.name ?? ''),
+    venue: String(event.venue ?? ''),
+    category: String(event.category ?? ''),
+    startsAt: toDateTimeLocal(event.startsAt ?? event.starts_at),
+    ticketPrice: String(event.ticketPrice ?? event.ticket_price ?? ''),
+    totalSeats: String(event.totalSeats ?? event.total_seats ?? event.seatsAvailable ?? event.seats_available ?? ''),
+  };
 };
 
 const INPUT_CLASS =
@@ -55,8 +77,9 @@ const validateForm = (values) => {
   return errors;
 };
 
-function AddEventModal({ onClose, onSuccess }) {
-  const [values, setValues] = useState(INITIAL_VALUES);
+function AddEventModal({ event = null, onClose, onSuccess }) {
+  const isEdit = Boolean(event);
+  const [values, setValues] = useState(() => getInitialValues(event));
   const [fieldErrors, setFieldErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -90,15 +113,22 @@ function AddEventModal({ onClose, onSuccess }) {
       starts_at: new Date(values.startsAt).toISOString(),
       ticket_price: Number(values.ticketPrice),
       total_seats: totalSeats,
-      seats_available: totalSeats,
+      ...(isEdit ? {} : { seats_available: totalSeats }),
     };
 
     setIsSubmitting(true);
     try {
-      const response = await createEvent(payload);
+      const response = isEdit
+        ? await updateEvent(event.id, payload)
+        : await createEvent(payload);
       onSuccess?.(response?.data);
     } catch (err) {
-      setServerError(err?.message || 'Unable to create event. Please try again.');
+      setServerError(
+        err?.message ||
+          (isEdit
+            ? 'Unable to update event. Please try again.'
+            : 'Unable to create event. Please try again.'),
+      );
     } finally {
       setIsSubmitting(false);
     }
@@ -113,7 +143,7 @@ function AddEventModal({ onClose, onSuccess }) {
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white p-6 shadow-lg"
       >
         <h2 id="add-event-title" className="text-lg font-semibold text-gray-900">
-          Add Event
+          {isEdit ? 'Edit Event' : 'Add Event'}
         </h2>
 
         <form onSubmit={handleSubmit} noValidate className="mt-4 space-y-3">
@@ -239,7 +269,13 @@ function AddEventModal({ onClose, onSuccess }) {
               Cancel
             </Button>
             <Button type="submit" disabled={isSubmitting} className="w-full sm:w-auto">
-              {isSubmitting ? 'Creating...' : 'Create Event'}
+              {isEdit
+                ? isSubmitting
+                  ? 'Saving...'
+                  : 'Save Changes'
+                : isSubmitting
+                  ? 'Creating...'
+                  : 'Create Event'}
             </Button>
           </div>
         </form>

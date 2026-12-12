@@ -67,3 +67,24 @@ export async function createEvent(payload) {
 
   return data;
 }
+
+export async function updateEvent(eventId, payload) {
+  const response = await fetch(`${API_BASE_URL}/events/${eventId}`, {
+    method: 'PUT',
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    const error = new Error(data.message || 'Unable to update event. Please try again.');
+    error.status = response.status;
+    throw error;
+  }
+
+  return data;
+}
