@@ -4,12 +4,14 @@ import LoginPage from './features/auth/LoginPage.jsx';
 import RegisterPage from './features/auth/RegisterPage.jsx';
 import EventsDashboard from './features/events/EventsDashboard.jsx';
 import MyBookingsPage from './features/bookings/MyBookingsPage.jsx';
+import AdminEventsPage from './features/admin/AdminEventsPage.jsx';
 import Button from './components/ui/Button.jsx';
 
 function App() {
   const { user, isAuthenticated, login, logout } = useAuth();
   const [mode, setMode] = useState('login');
   const [activeView, setActiveView] = useState('events');
+  const isAdmin = user?.role === 'admin';
 
   if (isAuthenticated) {
     return (
@@ -35,6 +37,14 @@ function App() {
               >
                 My Bookings
               </Button>
+              {isAdmin && (
+                <Button
+                  onClick={() => setActiveView('admin')}
+                  variant={activeView === 'admin' ? 'primary' : 'secondary'}
+                >
+                  Admin Events
+                </Button>
+              )}
               <Button onClick={logout} variant="secondary">
                 Logout
               </Button>
@@ -43,7 +53,13 @@ function App() {
         </header>
 
         <main>
-          {activeView === 'bookings' ? <MyBookingsPage /> : <EventsDashboard />}
+          {activeView === 'bookings' ? (
+            <MyBookingsPage />
+          ) : activeView === 'admin' ? (
+            <AdminEventsPage onRedirect={() => setActiveView('events')} />
+          ) : (
+            <EventsDashboard />
+          )}
         </main>
       </div>
     );
