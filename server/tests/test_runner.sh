@@ -11,6 +11,6 @@
 # cmd => sh ./tests/test_runner.sh > ./tests/tmp/event/updateEvent.txt
 # npx mocha tests/integration/events/updateEvent.test.js
 # cmd => sh ./tests/test_runner.sh > ./tests/tmp/event/deleteEvent.txt
-npx mocha tests/integration/events/deleteEvent.test.js
-
-
+# npx mocha tests/integration/events/deleteEvent.test.js
+# cmd => sh ./tests/test_runner.sh > ./tests/tmp/booking/createBooking.txt
+npx mocha tests/integration/booking/createBooking.test.js
