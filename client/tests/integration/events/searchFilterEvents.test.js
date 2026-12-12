@@ -115,6 +115,7 @@ describe('EventsDashboard search and filters', () => {
     await screen.findByText('Jazz Night');
 
     await user.type(screen.getByLabelText(/min price/i), '200');
+    searchEvents.mockClear();
     await user.type(screen.getByLabelText(/max price/i), '50');
 
     const alert = await screen.findByRole('alert');
@@ -129,6 +130,7 @@ describe('EventsDashboard search and filters', () => {
     fireEvent.change(screen.getByLabelText(/start date/i), {
       target: { value: '2027-05-20' },
     });
+    searchEvents.mockClear();
     fireEvent.change(screen.getByLabelText(/end date/i), {
       target: { value: '2027-05-10' },
     });
