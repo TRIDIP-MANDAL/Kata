@@ -1,7 +1,7 @@
 import dbConnection from '../model/dbInstance.js';
 
 const createUser = async (data) => {
-    const { name, email, password, role } = data;
+    const { name, email, password, role='user' } = data;
 
     return dbConnection.query(
         `INSERT INTO users (id, name, email, password, role)
