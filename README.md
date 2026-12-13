@@ -392,7 +392,7 @@ Other client scripts:
     - `limit` (optional, positive integer, defaults to `20`; values above `100` are clamped to `100`)
     - `cursor` (optional, opaque base64url JSON cursor `{ bookedAt, id }` returned as `pagination.nextCursor` from the previous page)
   - **Behavior:**
-    - Returns only the authenticated user's own bookings.
+    - Returns only the authenticated user's own bookings, joined with `events` (`INNER JOIN events ON events.id = bookings.event_id`) to include `event_name`, `starts_at`, and `venue`.
     - Uses keyset (cursor) pagination ordered newest first (`bookings.booked_at DESC, bookings.id DESC`) for consistent, duplicate- and gap-free paging even when new bookings arrive mid-scroll or share identical timestamps.
     - Preserves microsecond precision by comparing `bookings.booked_at` against the cursor timestamp as `timestamp` (no timezone drift).
   - **Responses:**
@@ -411,7 +411,10 @@ Other client scripts:
             "total_price": "99.98",
             "status": "confirmed",
             "booked_at": "2026-12-12T08:00:00.000Z",
-            "cancelled_at": null
+            "cancelled_at": null,
+            "event_name": "Summer Concert",
+            "starts_at": "2027-06-15T18:00:00.000Z",
+            "venue": "Main Auditorium"
           }
         ],
         "pagination": {
