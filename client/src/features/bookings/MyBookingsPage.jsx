@@ -108,8 +108,8 @@ function MyBookingsPage() {
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {bookings.map((booking) => {
             const isConfirmed = booking.status === 'confirmed';
-            const hasStarted = booking.startsAt
-              ? new Date(booking.startsAt).getTime() <= Date.now()
+            const hasStarted = booking.starts_at
+              ? new Date(booking.starts_at).getTime() <= Date.now()
               : false;
             const canCancel = isConfirmed && !hasStarted;
 
@@ -121,7 +121,7 @@ function MyBookingsPage() {
                 <div>
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="text-lg font-semibold text-gray-900">
-                      {booking.eventName}
+                      {booking.event_name}
                     </h2>
                     <span
                       className={`rounded px-2 py-0.5 text-xs font-medium capitalize ${
@@ -136,7 +136,7 @@ function MyBookingsPage() {
 
                   <p className="mt-2 text-sm text-gray-700">{booking.venue}</p>
                   <p className="mt-1 text-sm text-gray-600">
-                    Event date: {formatDateTime(booking.startsAt)}
+                    Event date: {formatDateTime(booking.starts_at)}
                   </p>
 
                   <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm">
