@@ -23,7 +23,7 @@ const formatPrice = (price) => {
   return num.toFixed(2);
 };
 
-function EventCard({ event, onBook }) {
+function EventCard({ event, onBook, canBook = true }) {
   const isSoldOut = Number(event.seatsAvailable) <= 0;
   const hasStarted = new Date(event.startsAt).getTime() <= Date.now();
   const isDisabled = isSoldOut || hasStarted;
@@ -51,15 +51,17 @@ function EventCard({ event, onBook }) {
         </div>
       </div>
 
-      <div className="mt-4">
-        <Button
-          disabled={isDisabled}
-          onClick={() => onBook?.(event)}
-          className="w-full"
-        >
-          Book
-        </Button>
-      </div>
+      {canBook && (
+        <div className="mt-4">
+          <Button
+            disabled={isDisabled}
+            onClick={() => onBook?.(event)}
+            className="w-full"
+          >
+            Book
+          </Button>
+        </div>
+      )}
     </article>
   );
 }

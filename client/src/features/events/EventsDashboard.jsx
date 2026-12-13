@@ -47,7 +47,7 @@ const validateFilters = (filters) => {
   return '';
 };
 
-function EventsDashboard({ onBookEvent }) {
+function EventsDashboard({ onBookEvent, canBook = true }) {
   const [events, setEvents] = useState([]);
   const [filters, setFilters] = useState(INITIAL_FILTERS);
   const [validationError, setValidationError] = useState('');
@@ -66,6 +66,7 @@ function EventsDashboard({ onBookEvent }) {
     try {
       const response = await getUpcomingEvents();
       const rows = Array.isArray(response?.data) ? response.data : [];
+      console.log(" all events ", rows)
       setEvents(sortSoonestFirst(rows));
     } catch (err) {
       setError(err?.message || 'Unable to load upcoming events.');
@@ -89,6 +90,7 @@ function EventsDashboard({ onBookEvent }) {
     try {
       const response = await searchEvents(params);
       const rows = Array.isArray(response?.data) ? response.data : [];
+      console.log(" all events ", rows)
       setEvents(sortSoonestFirst(rows));
     } catch (err) {
       setError(err?.message || 'Unable to search events.');
@@ -201,7 +203,12 @@ function EventsDashboard({ onBookEvent }) {
       ) : (
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {events.map((event) => (
-            <EventCard key={event.id} event={event} onBook={handleBookClick} />
+            <EventCard
+              key={event.id}
+              event={event}
+              canBook={canBook}
+              onBook={handleBookClick}
+            />
           ))}
         </div>
       )}
