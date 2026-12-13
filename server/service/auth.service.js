@@ -64,7 +64,7 @@ const registerFlow = async (user) => {
 const getJwtSecret = () => {
   const secret = process.env.JWT_SECRET;
   if (!secret) {
-    throw new Error('JWT_SECRET is not configured.');
+    throw new Error('JWT_SECRET is not configured, Pleasae try again later');
   }
   return secret;
 };
@@ -112,7 +112,8 @@ const loginFlow = async (credentials) => {
     jwtSecret,
     { expiresIn: '10h' },
   );
-
+   delete user.id;
+   delete user.password;
   return { token, user };
 };
 
