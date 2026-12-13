@@ -240,6 +240,9 @@ function expectBookingFields(booking) {
     "status",
     "booked_at",
     "cancelled_at",
+    "event_name",
+    "starts_at",
+    "venue",
   );
   expect(booking.id).to.be.a("string");
   expect(booking.user_id).to.be.a("string");
@@ -250,6 +253,10 @@ function expectBookingFields(booking) {
   expect(booking.status).to.be.oneOf(["confirmed", "cancelled"]);
   expect(booking.booked_at).to.be.a("string");
   expect(Number.isNaN(Date.parse(booking.booked_at))).to.equal(false);
+  expect(booking.event_name).to.be.a("string");
+  expect(booking.starts_at).to.be.a("string");
+  expect(Number.isNaN(Date.parse(booking.starts_at))).to.equal(false);
+  expect(booking.venue).to.be.a("string");
 }
 
 describe("GET /api/bookings/me", function () {
@@ -384,6 +391,11 @@ describe("GET /api/bookings/me", function () {
       expect(Number(booking.total_price)).to.equal(99);
       expect(booking.status).to.equal("confirmed");
       expect(booking.cancelled_at).to.equal(null);
+      expect(booking.event_name).to.equal(event.name);
+      expect(booking.venue).to.equal(event.venue);
+      expect(new Date(booking.starts_at).getTime()).to.equal(
+        new Date(event.starts_at).getTime(),
+      );
     }
 
     for (let i = 1; i < body.data.length; i += 1) {
