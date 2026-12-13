@@ -96,17 +96,21 @@ const findBookingsByUser = async ({ userId, limit, cursor = null }) => {
 
   if (cursor) {
     const result = await dbConnection.query(
-      `SELECT id::text AS id,
-              user_id::text AS user_id,
-              event_id::text AS event_id,
-              num_tickets,
-              price_per_ticket::text AS price_per_ticket,
-              total_price::text AS total_price,
-              status::text AS status,
-              booked_at,
-              booked_at::text AS booked_at_cursor,
-              cancelled_at
+      `SELECT bookings.id::text AS id,
+              bookings.user_id::text AS user_id,
+              bookings.event_id::text AS event_id,
+              bookings.num_tickets,
+              bookings.price_per_ticket::text AS price_per_ticket,
+              bookings.total_price::text AS total_price,
+              bookings.status::text AS status,
+              bookings.booked_at,
+              bookings.booked_at::text AS booked_at_cursor,
+              bookings.cancelled_at,
+              events.name AS event_name,
+              events.starts_at AS starts_at,
+              events.venue AS venue
        FROM bookings
+       INNER JOIN events ON events.id = bookings.event_id
        WHERE bookings.user_id = $1
          AND (bookings.booked_at, bookings.id) < ($2::timestamp, $3::bigint)
        ORDER BY bookings.booked_at DESC, bookings.id DESC
@@ -117,17 +121,21 @@ const findBookingsByUser = async ({ userId, limit, cursor = null }) => {
   }
 
   const result = await dbConnection.query(
-    `SELECT id::text AS id,
-            user_id::text AS user_id,
-            event_id::text AS event_id,
-            num_tickets,
-            price_per_ticket::text AS price_per_ticket,
-            total_price::text AS total_price,
-            status::text AS status,
-            booked_at,
-            booked_at::text AS booked_at_cursor,
-            cancelled_at
+    `SELECT bookings.id::text AS id,
+            bookings.user_id::text AS user_id,
+            bookings.event_id::text AS event_id,
+            bookings.num_tickets,
+            bookings.price_per_ticket::text AS price_per_ticket,
+            bookings.total_price::text AS total_price,
+            bookings.status::text AS status,
+            bookings.booked_at,
+            bookings.booked_at::text AS booked_at_cursor,
+            bookings.cancelled_at,
+            events.name AS event_name,
+            events.starts_at AS starts_at,
+            events.venue AS venue
      FROM bookings
+     INNER JOIN events ON events.id = bookings.event_id
      WHERE bookings.user_id = $1
      ORDER BY bookings.booked_at DESC, bookings.id DESC
      LIMIT $2`,
